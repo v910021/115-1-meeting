@@ -1,0 +1,3583 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>我的這學期：校園學習與互助回顧｜積木互動學習單</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Bauhaus warm workshop baseplate) */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+      --surface-white: #ffffff;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents (Classic LEGO Primary Bricks) */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --on-secondary: #ffffff;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #007a3d;
+      --on-positive: #ffffff;
+      --warning: #9a7300;
+      --lego-green: #007a3d;
+      --lego-yellow-dark: #c99700;
+
+      /* Focus ring */
+      --focus: #0055ff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Fonts */
+      --font-headline: 'Noto Sans TC', 'Space Grotesk', sans-serif;
+      --font-body: 'Noto Sans TC', 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+
+      /* Type scale (Tool / Dashboard) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Shape (Bauhaus angular block geometry) */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+      --stud-radius: 50%;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+      --overlay-scrim: rgb(26 26 26 / 0.78);
+      --locked-wash: rgb(245 240 232 / 0.92);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+    #student-view, #teacher-view {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* LEGO Brick Stud Strip */
+    .lego-stud-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--primary-container);
+      border-bottom: var(--border-thick);
+      overflow: hidden;
+    }
+    .lego-stud-strip.strip-blue { background: var(--tertiary); }
+    .lego-stud-strip.strip-red { background: var(--secondary); }
+    .lego-stud-strip.strip-black { background: var(--primary); }
+    .lego-stud-strip.strip-green { background: var(--positive); }
+
+    .stud-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--stud-radius);
+      border: var(--border-medium);
+      background: var(--primary-container);
+      box-shadow: 2px 2px 0 var(--outline);
+      flex-shrink: 0;
+    }
+    .strip-blue .stud-dot { background: var(--tertiary); }
+    .strip-red .stud-dot { background: var(--secondary); }
+    .strip-black .stud-dot { background: var(--surface-container-low); }
+    .strip-green .stud-dot { background: var(--positive); }
+
+    /* Top Header */
+    .site-header {
+      border-bottom: var(--rule-heavy);
+      background: var(--surface-container-low);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .title-kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+      letter-spacing: 0.04em;
+    }
+    .main-title {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .main-title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+      box-decoration-break: clone;
+    }
+    .header-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      font-weight: 500;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .sync-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: flex-end;
+    }
+    .role-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: flex-end;
+    }
+
+    /* Bauhaus LEGO Brick Blocks */
+    .brick-block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      overflow: hidden;
+      position: relative;
+    }
+    .brick-block.accent-yellow { border-top: var(--space-sm) solid var(--primary-container); }
+    .brick-block.accent-blue { border-top: var(--space-sm) solid var(--tertiary); }
+    .brick-block.accent-red { border-top: var(--space-sm) solid var(--secondary); }
+    .brick-block.accent-black { border-top: var(--space-sm) solid var(--primary); }
+    .brick-block.accent-green { border-top: var(--space-sm) solid var(--positive); }
+
+    .brick-body {
+      padding: var(--space-lg);
+    }
+
+    .section-open {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--border-thick);
+    }
+    .section-kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .section-kicker.kicker-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+    .section-kicker.kicker-blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .section-kicker.kicker-green {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      font-weight: 700;
+      font-size: var(--body-size);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-white);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn-green {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Tags & Badges */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--surface-white);
+      color: var(--on-surface);
+    }
+    .tag-yellow { background: var(--primary-container); color: var(--on-primary-container); }
+    .tag-blue { background: var(--tertiary); color: var(--on-tertiary); }
+    .tag-green { background: var(--positive); color: var(--on-positive); }
+    .tag-black { background: var(--primary); color: var(--on-primary); }
+
+    /* Form Controls (always visible label above) */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: var(--surface-white);
+      border: var(--border-medium);
+      border-bottom: var(--border-thick);
+      border-radius: var(--rounded);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .field-select { padding-right: var(--space-xl); }
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
+      border-color: var(--tertiary);
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .field-textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    /* Stage Progress Brick Bar (Student) */
+    .stage-progress-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .stage-pill {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      text-align: left;
+      cursor: pointer;
+    }
+    .stage-pill.unlocked {
+      background: var(--surface-white);
+      color: var(--on-surface);
+    }
+    .stage-pill.current {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .stage-pill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+    }
+    .stage-pill-name {
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    /* Locked Stage Overlay */
+    .stage-section {
+      position: relative;
+    }
+    .stage-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--locked-wash);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--space-xl);
+      gap: var(--space-md);
+      border-top: var(--border-thick);
+    }
+    .stage-section.is-unlocked .stage-lock-overlay {
+      display: none;
+    }
+    .stage-section.is-locked .stage-content-inert {
+      pointer-events: none;
+      user-select: none;
+      filter: blur(2px);
+      opacity: 0.35;
+    }
+    .lock-card {
+      background: var(--surface-white);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      padding: var(--space-lg) var(--space-xl);
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Stage 0: Rules + Nameplate */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    .rule-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      padding: var(--space-md);
+      background: var(--surface-white);
+    }
+    .rule-card.rule-yellow { background: var(--primary-container); }
+    .rule-card.rule-blue { background: var(--tertiary); color: var(--on-tertiary); }
+    .rule-card.rule-red-edge { border-left: var(--space-sm) solid var(--secondary); }
+    .rule-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1.5rem;
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+    }
+    .rule-title {
+      font-weight: 900;
+      font-size: 1.125rem;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .rule-desc {
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    .nameplate-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .avatar-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .swatch-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--on-surface);
+      background: var(--surface-white);
+    }
+    .swatch-btn.swatch-yellow { background: var(--primary-container); color: var(--on-primary-container); }
+    .swatch-btn.swatch-blue { background: var(--tertiary); color: var(--on-tertiary); }
+    .swatch-btn.swatch-green { background: var(--positive); color: var(--on-positive); }
+    .swatch-btn.swatch-red { background: var(--secondary); color: var(--on-secondary); }
+    .swatch-btn.selected {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+      transform: translate(-1px, -1px);
+    }
+
+    .nameplate-preview {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-white);
+      overflow: hidden;
+    }
+    .nameplate-preview-body {
+      padding: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .minifig-box {
+      width: 78px;
+      height: 88px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: var(--border-medium);
+      background: var(--surface-container);
+    }
+    .nameplate-class {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .nameplate-name {
+      font-size: 1.5rem;
+      font-weight: 900;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    /* Stage 1: Footprints & Weather */
+    .footprint-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .footprint-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-white);
+      padding: var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .footprint-card:hover {
+      transform: translate(-2px, -2px);
+    }
+    .footprint-card.is-checked {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .brick-check-box {
+      width: 28px;
+      height: 28px;
+      border: var(--border-thick);
+      background: var(--surface-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 900;
+    }
+    .footprint-card.is-checked .brick-check-box {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .footprint-text {
+      font-weight: 600;
+      font-size: 0.9625rem;
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .weather-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-white);
+      padding: var(--space-lg) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .weather-card:hover { transform: translate(-2px, -2px); }
+    .weather-card.is-selected {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .weather-card.is-selected .weather-sub { color: var(--on-tertiary); }
+    .weather-emoji { font-size: 2rem; line-height: 1.1; }
+    .weather-title { font-weight: 900; font-size: 1.125rem; }
+    .weather-sub { font-size: 0.875rem; color: var(--on-surface-variant); }
+
+    /* Stage 2: MVP & Wishpool */
+    .two-col-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-sm);
+    }
+    .chip-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: var(--border-medium);
+      background: var(--surface-white);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn:hover, .chip-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .mvp-preview-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--primary-container);
+      padding: var(--space-lg);
+    }
+
+    /* Stage 3: Partners & Signature Canvas */
+    .steps-banner {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .step-tile {
+      border: var(--border-medium);
+      background: var(--surface-white);
+      padding: var(--space-md);
+    }
+    .partners-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .partner-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-white);
+      padding: var(--space-lg);
+    }
+    .sig-pad-wrap {
+      border: var(--border-thick);
+      background: var(--surface-white);
+      margin-bottom: var(--space-sm);
+      position: relative;
+    }
+    .sig-canvas {
+      display: block;
+      width: 100%;
+      height: 170px;
+      touch-action: none;
+      cursor: crosshair;
+      background: var(--surface-white);
+    }
+    .sig-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .ink-dot-btn {
+      width: 44px;
+      height: 44px;
+      border: var(--border-medium);
+      cursor: pointer;
+      background: var(--primary);
+    }
+    .ink-dot-btn.ink-blue { background: var(--tertiary); }
+    .ink-dot-btn.ink-red { background: var(--secondary); }
+    .ink-dot-btn.ink-green { background: var(--positive); }
+    .ink-dot-btn.is-active {
+      outline: 3px solid var(--primary-container);
+      outline-offset: 2px;
+    }
+
+    /* Stage 4: Resonance & Keepsake */
+    .resonance-projector-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-white);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+    .resonance-q-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      display: inline-block;
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .resonance-q-text {
+      font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+      font-weight: 900;
+      margin: 0 0 var(--space-md) 0;
+      line-height: 1.35;
+    }
+    .submit-banner {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--primary-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .keepsake-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .closing-warm-box {
+      border: var(--border-thick);
+      border-left: var(--space-sm) solid var(--secondary);
+      background: var(--surface-white);
+      padding: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+
+    /* Teacher Dashboard View */
+    .teacher-control-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .timer-display {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: clamp(2.5rem, 2rem + 1.5vw, 3.5rem);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      background: var(--primary);
+      color: var(--primary-container);
+      padding: var(--space-md) var(--space-lg);
+      border: var(--border-thick);
+      display: inline-block;
+      margin-bottom: var(--space-md);
+    }
+    .stage-control-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .stage-ctrl-btn {
+      min-height: 48px;
+      padding: var(--space-xs);
+      border: var(--border-thick);
+      background: var(--surface-white);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .stage-ctrl-btn.is-unlocked {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+    .stage-ctrl-btn.is-current-limit {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-white);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .kpi-card.kpi-yellow { background: var(--primary-container); }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .kpi-card.kpi-yellow .kpi-label { color: var(--on-primary-container); }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.35rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .lego-bar-track {
+      height: 18px;
+      border: var(--border-medium);
+      background: var(--surface-container-high);
+      margin-top: var(--space-xs);
+      overflow: hidden;
+    }
+    .lego-bar-fill {
+      height: 100%;
+      background: var(--tertiary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .lego-bar-fill.fill-red { background: var(--secondary); }
+    .lego-bar-fill.fill-green { background: var(--positive); }
+    .lego-bar-fill.fill-black { background: var(--primary); }
+
+    .dashboard-charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chart-box {
+      position: relative;
+      min-height: 300px;
+      width: 100%;
+    }
+    .weather-stats-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .weather-stat-pill {
+      border: var(--border-medium);
+      background: var(--surface-white);
+      padding: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .rank-item {
+      border: var(--border-medium);
+      background: var(--surface-white);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .rank-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+    .rank-num-badge {
+      display: inline-block;
+      font-family: var(--font-label);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 2px var(--space-sm);
+      margin-right: var(--space-xs);
+      font-size: 0.75rem;
+    }
+    .rank-item.is-top .rank-num-badge {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+
+    /* MVP Wall & Spotlight */
+    .mvp-wall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+      max-height: 540px;
+      overflow-y: auto;
+      padding: var(--space-xs);
+    }
+    .mvp-card {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-white);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .mvp-card:hover {
+      transform: translate(-2px, -2px);
+      background: var(--primary-container);
+    }
+    .mvp-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .mvp-card-to {
+      font-weight: 900;
+      color: var(--tertiary);
+      font-size: 1rem;
+    }
+    .mvp-card-quote {
+      margin: 0;
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+
+    /* Student Table */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--border-thick);
+      background: var(--surface-white);
+      max-height: 520px;
+      overflow-y: auto;
+    }
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .roster-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-container-high);
+      border-bottom: var(--border-thick);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 700;
+      white-space: nowrap;
+      z-index: 2;
+    }
+    .roster-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    .roster-table tbody tr:hover {
+      background: var(--surface-container-low);
+    }
+
+    /* Modals (Password & Spotlight) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay-scrim);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-lg);
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-panel {
+      width: 100%;
+      max-width: 440px;
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-white);
+      overflow: hidden;
+    }
+    .modal-panel.spotlight-panel {
+      max-width: 760px;
+    }
+    .modal-body {
+      padding: var(--space-xl);
+    }
+    .error-banner {
+      background: var(--error);
+      color: var(--on-error);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 700;
+      margin-bottom: var(--space-md);
+      border: var(--border-medium);
+    }
+    .error-banner[hidden] { display: none; }
+
+    .inline-notice {
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-medium);
+      background: var(--surface-white);
+      font-weight: 700;
+      margin-top: var(--space-sm);
+    }
+    .inline-notice.is-success {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+    .inline-notice[hidden] { display: none; }
+
+    .view-hidden { display: none !important; }
+
+    /* Print Stylesheet for Student Keepsake PDF */
+    @media print {
+      .no-print, .role-switcher, .stage-progress-bar, .stage-lock-overlay,
+      .keepsake-actions, .sig-toolbar, .chip-row, .submit-banner, #teacher-view {
+        display: none !important;
+      }
+      body, .page-grid {
+        background: var(--surface-white);
+        padding: 0;
+        max-width: 100%;
+      }
+      .brick-block {
+        box-shadow: none;
+        break-inside: avoid;
+        margin-bottom: var(--space-md);
+      }
+      .stage-section.is-locked .stage-content-inert {
+        filter: none;
+        opacity: 1;
+      }
+    }
+
+    /* Responsive Rules */
+    @media (max-width: 900px) {
+      .header-inner,
+      .nameplate-grid,
+      .two-col-asymmetric,
+      .partners-grid,
+      .teacher-control-grid,
+      .dashboard-charts-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-controls {
+        align-items: flex-start;
+      }
+      .sync-status-row, .role-switcher {
+        justify-content: flex-start;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .rules-grid, .steps-banner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .stage-progress-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .weather-stats-list {
+        grid-template-columns: 1fr;
+      }
+      .stage-control-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Workshop Header -->
+  <header class="site-header">
+    <div class="lego-stud-strip" aria-hidden="true">
+      <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+      <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+      <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+      <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+      <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+      <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+      <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+      <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+    </div>
+
+    <div class="header-inner">
+      <div>
+        <span class="title-kicker">學期末夥伴交流時間｜20 分鐘互動回顧</span>
+        <h1 class="main-title"><mark>我的這學期</mark>：校園學習與互助回顧</h1>
+        <p class="header-subtitle">這不是考試，是一場輕鬆的學期回憶整理與同頻率夥伴大搜查！跟著積木關卡一步一步完成吧。</p>
+      </div>
+
+      <div class="header-controls no-print">
+        <div class="sync-status-row">
+          <span class="tag tag-green" id="header-stage-badge">目前開放：階段 0｜開場名牌</span>
+          <span class="tag" id="header-sync-badge">即時連線同步中</span>
+        </div>
+        <div class="role-switcher" id="role-switcher-bar">
+          <button type="button" class="btn btn-sm is-active" id="btn-mode-student" onclick="switchToStudentView()">
+            <i data-lucide="user" aria-hidden="true"></i>
+            <span>學生學習單模式</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-blue" id="btn-mode-teacher" onclick="requestTeacherMode()">
+            <i data-lucide="lock" aria-hidden="true"></i>
+            <span>老師投影引導台</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- ==================== STUDENT VIEW ==================== -->
+    <section id="student-view" aria-label="學生互動學習單">
+
+      <!-- Stage Progress Bar -->
+      <nav class="stage-progress-bar no-print" aria-label="活動關卡進度">
+        <button type="button" class="stage-pill unlocked current" id="nav-pill-0" onclick="scrollToStage(0)">
+          <span class="stage-pill-top"><span>STAGE 0</span><span id="pill-status-0">已開放</span></span>
+          <span class="stage-pill-name">安心公約與名牌</span>
+        </button>
+        <button type="button" class="stage-pill" id="nav-pill-1" onclick="scrollToStage(1)">
+          <span class="stage-pill-top"><span>STAGE 1</span><span id="pill-status-1">🔒 等待解鎖</span></span>
+          <span class="stage-pill-name">日常足跡與天氣</span>
+        </button>
+        <button type="button" class="stage-pill" id="nav-pill-2" onclick="scrollToStage(2)">
+          <span class="stage-pill-top"><span>STAGE 2</span><span id="pill-status-2">🔒 等待解鎖</span></span>
+          <span class="stage-pill-name">感謝MVP與許願</span>
+        </button>
+        <button type="button" class="stage-pill" id="nav-pill-3" onclick="scrollToStage(3)">
+          <span class="stage-pill-top"><span>STAGE 3</span><span id="pill-status-3">🔒 等待解鎖</span></span>
+          <span class="stage-pill-name">同頻夥伴簽名</span>
+        </button>
+        <button type="button" class="stage-pill" id="nav-pill-4" onclick="scrollToStage(4)">
+          <span class="stage-pill-top"><span>STAGE 4</span><span id="pill-status-4">🔒 等待解鎖</span></span>
+          <span class="stage-pill-name">全場共鳴與留存</span>
+        </button>
+      </nav>
+
+      <!-- STAGE 0: 安心小公約 & 積木名牌 -->
+      <article class="brick-block accent-yellow stage-section is-unlocked" id="stage-box-0">
+        <div class="lego-stud-strip" aria-hidden="true">
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span>
+        </div>
+        <div class="brick-body">
+          <div class="section-open">
+            <div>
+              <span class="section-kicker kicker-yellow">階段 0｜活動開場（約 2 分鐘）</span>
+              <h2 class="section-title">今天怎麼玩？3 個安心小公約與我的積木名牌</h2>
+            </div>
+            <span class="tag tag-green">已開放填寫</span>
+          </div>
+
+          <div class="rules-grid">
+            <div class="rule-card rule-yellow">
+              <div class="rule-num">01</div>
+              <h3 class="rule-title">沒有標準答案</h3>
+              <p class="rule-desc">學習單上的每個選項都只是參考，照著你這學期最真實的感受勾選或填寫就好！</p>
+            </div>
+            <div class="rule-card rule-blue">
+              <div class="rule-num">02</div>
+              <h3 class="rule-title">怎麼寫都可以</h3>
+              <p class="rule-desc">寫關鍵字、畫圖、圈選都沒問題！如果寫字比較慢或想討論，隨時舉手找老師幫忙。</p>
+            </div>
+            <div class="rule-card rule-red-edge">
+              <div class="rule-num">03</div>
+              <h3 class="rule-title">自在無壓力</h3>
+              <p class="rule-desc">前半段自己安靜完成，後半段只需要找 2 位夥伴核對答案簽名，不強迫上台發言喔！</p>
+            </div>
+          </div>
+
+          <div class="nameplate-grid">
+            <div>
+              <div class="field-group">
+                <label class="field-label" for="stu-class">班級／年級</label>
+                <input type="text" id="stu-class" class="field-input" placeholder="例如：八年三班 / 高一忠" oninput="onStudentFieldChange()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="stu-name">我的名字（或綽號）</label>
+                <input type="text" id="stu-name" class="field-input" placeholder="寫下你想讓同學稱呼的名字" oninput="onStudentFieldChange()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="stu-mood-select">挑選積木人偶配色與表情</label>
+                <div class="avatar-picker-row" role="group" aria-label="積木人偶配色">
+                  <button type="button" class="swatch-btn swatch-yellow selected" id="color-opt-yellow" onclick="selectAvatarColor('yellow')">經典黃</button>
+                  <button type="button" class="swatch-btn swatch-blue" id="color-opt-blue" onclick="selectAvatarColor('blue')">活力藍</button>
+                  <button type="button" class="swatch-btn swatch-green" id="color-opt-green" onclick="selectAvatarColor('green')">森林綠</button>
+                  <button type="button" class="swatch-btn swatch-red" id="color-opt-red" onclick="selectAvatarColor('red')">熱情紅</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="stu-mood-select">積木小人表情</label>
+                <select id="stu-mood-select" class="field-select" onchange="onStudentFieldChange()">
+                  <option value="smile">😊 微笑元氣</option>
+                  <option value="cool">😎 酷酷自信</option>
+                  <option value="spark">🤩 閃亮期待</option>
+                  <option value="chill">😌 淡定放鬆</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="nameplate-preview" aria-label="我的專屬積木名牌預覽">
+              <div class="lego-stud-strip strip-blue" id="preview-stud-strip" aria-hidden="true">
+                <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+              </div>
+              <div class="nameplate-preview-body">
+                <div class="minifig-box" id="minifig-svg-wrap" aria-hidden="true"></div>
+                <div>
+                  <div class="tag tag-black" style="margin-bottom: var(--space-xs);">MY LEGO NAMEPLATE</div>
+                  <div class="nameplate-class" id="preview-class-text">尚未填寫班級</div>
+                  <div class="nameplate-name" id="preview-name-text">積木小夥伴</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- STAGE 1: 第一關日常足跡 & 第二關能量天氣 -->
+      <article class="brick-block accent-blue stage-section is-locked" id="stage-box-1">
+        <div class="lego-stud-strip strip-blue" aria-hidden="true">
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span>
+        </div>
+
+        <div class="stage-lock-overlay" id="lock-overlay-1">
+          <div class="lock-card">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="14" y="26" width="36" height="30" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="3"/>
+              <rect x="20" y="20" width="8" height="6" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="3"/>
+              <rect x="36" y="20" width="8" height="6" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="3"/>
+              <path d="M22 26 V16 A10 10 0 0 1 42 16 V26" fill="none" stroke="var(--outline)" stroke-width="4"/>
+              <circle cx="32" cy="40" r="4" fill="var(--outline)"/>
+            </svg>
+            <h3 style="margin:0;font-weight:900;">🔒 階段 1 積木鎖定中</h3>
+            <p style="margin:0;color:var(--on-surface-variant);">等待老師在台上解鎖「第一關日常足跡與能量天氣」，先完成上面的積木名牌喔！</p>
+          </div>
+        </div>
+
+        <div class="brick-body stage-content-inert">
+          <div class="section-open">
+            <div>
+              <span class="section-kicker kicker-blue">階段 1｜個人沉澱時間（約 8 分鐘）</span>
+              <h2 class="section-title">📌 第一關：這學期的「日常足跡」（可複選）</h2>
+            </div>
+            <span class="tag tag-yellow" id="footprint-count-tag">已勾選 0 項成就</span>
+          </div>
+
+          <div class="footprint-grid" id="footprint-cards-container">
+            <button type="button" class="footprint-card" data-fp-id="fp1" onclick="toggleFootprint('fp1')">
+              <span class="brick-check-box" aria-hidden="true"></span>
+              <span class="footprint-text">曾經在課堂上努力抄寫或整理重點筆記</span>
+            </button>
+            <button type="button" class="footprint-card" data-fp-id="fp2" onclick="toggleFootprint('fp2')">
+              <span class="brick-check-box" aria-hidden="true"></span>
+              <span class="footprint-text">曾經和同學一起完成過分組報告、實驗或實作任務</span>
+            </button>
+            <button type="button" class="footprint-card" data-fp-id="fp3" onclick="toggleFootprint('fp3')">
+              <span class="brick-check-box" aria-hidden="true"></span>
+              <span class="footprint-text">曾經提醒過同學（或被同學提醒）「記得帶課本／交作業／換教室」</span>
+            </button>
+            <button type="button" class="footprint-card" data-fp-id="fp4" onclick="toggleFootprint('fp4')">
+              <span class="brick-check-box" aria-hidden="true"></span>
+              <span class="footprint-text">曾經在遇到課業或生活困難時，主動向同學或老師求助（或幫忙別人）</span>
+            </button>
+            <button type="button" class="footprint-card" data-fp-id="fp5" onclick="toggleFootprint('fp5')">
+              <span class="brick-check-box" aria-hidden="true"></span>
+              <span class="footprint-text">曾經和同學聊過課業以外的話題（例如：遊戲、動漫、美食、追星、假日生活）</span>
+            </button>
+            <button type="button" class="footprint-card" data-fp-id="fp6" onclick="toggleFootprint('fp6')">
+              <span class="brick-check-box" aria-hidden="true"></span>
+              <span class="footprint-text">覺得自己這學期在「溝通表達」或「耐心」上有進步</span>
+            </button>
+          </div>
+
+          <div class="brick-block" style="margin-bottom: var(--space-xl); box-shadow: var(--offset-shadow-sm); background: var(--surface-white);">
+            <div class="brick-body">
+              <div class="field-group" style="margin-bottom: 0;">
+                <label class="field-label" for="stu-custom-event">＋ 其他這學期讓你印象深刻的小事（選填）</label>
+                <input type="text" id="stu-custom-event" class="field-input" placeholder="例如：運動會一起加油、某次段考前互相抽考單字" oninput="onStudentFieldChange()">
+              </div>
+            </div>
+          </div>
+
+          <div class="section-open">
+            <div>
+              <span class="section-kicker">第二關（上）｜學期能量結算</span>
+              <h3 class="section-title">🌤️ 如果用一個天氣來代表這學期的校園生活，我會選：</h3>
+            </div>
+          </div>
+
+          <div class="weather-grid" role="radiogroup" aria-label="學期代表天氣四選一">
+            <button type="button" class="weather-card" data-weather="sunny" onclick="selectWeather('sunny')">
+              <span class="weather-emoji" aria-hidden="true">☀️</span>
+              <span class="weather-title">晴空萬里</span>
+              <span class="weather-sub">超順利！整體節奏很棒</span>
+            </button>
+            <button type="button" class="weather-card" data-weather="partly_cloudy" onclick="selectWeather('partly_cloudy')">
+              <span class="weather-emoji" aria-hidden="true">⛅</span>
+              <span class="weather-title">晴時多雲</span>
+              <span class="weather-sub">偶爾累但還不錯</span>
+            </button>
+            <button type="button" class="weather-card" data-weather="drizzle" onclick="selectWeather('drizzle')">
+              <span class="weather-emoji" aria-hidden="true">🌦️</span>
+              <span class="weather-title">綿綿細雨／陣雨過後</span>
+              <span class="weather-sub">遇到一些困難但解決了</span>
+            </button>
+            <button type="button" class="weather-card" data-weather="rainbow_storm" onclick="selectWeather('rainbow_storm')">
+              <span class="weather-emoji" aria-hidden="true">⛈️</span>
+              <span class="weather-title">雷陣雨後見彩虹</span>
+              <span class="weather-sub">覺得很有挑戰，但我撐過來了</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- STAGE 2: 感謝 MVP & 許願池 -->
+      <article class="brick-block accent-red stage-section is-locked" id="stage-box-2">
+        <div class="lego-stud-strip strip-red" aria-hidden="true">
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span>
+        </div>
+
+        <div class="stage-lock-overlay" id="lock-overlay-2">
+          <div class="lock-card">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="14" y="26" width="36" height="30" fill="var(--secondary)" stroke="var(--outline)" stroke-width="3"/>
+              <rect x="20" y="20" width="8" height="6" fill="var(--secondary)" stroke="var(--outline)" stroke-width="3"/>
+              <rect x="36" y="20" width="8" height="6" fill="var(--secondary)" stroke="var(--outline)" stroke-width="3"/>
+              <path d="M22 26 V16 A10 10 0 0 1 42 16 V26" fill="none" stroke="var(--outline)" stroke-width="4"/>
+              <circle cx="32" cy="40" r="4" fill="var(--surface-white)"/>
+            </svg>
+            <h3 style="margin:0;font-weight:900;">🔒 階段 2 積木鎖定中</h3>
+            <p style="margin:0;color:var(--on-surface-variant);">等待老師解鎖「感謝 MVP 與資源教室許願池」喔！</p>
+          </div>
+        </div>
+
+        <div class="brick-body stage-content-inert">
+          <div class="section-open">
+            <div>
+              <span class="section-kicker">階段 2｜第二關（下）真心話小卡</span>
+              <h2 class="section-title">💛 感謝 MVP 牆 ＆ 資源教室許願池</h2>
+            </div>
+          </div>
+
+          <div class="two-col-asymmetric">
+            <div>
+              <div class="field-group">
+                <label class="field-label" for="stu-thanks-who">這學期我最想感謝的人（可以是同學、老師、或努力的自己）</label>
+                <div class="chip-row" aria-label="快速填入感謝對象">
+                  <button type="button" class="chip-btn" onclick="quickFillThanks('努力的自己')">努力的自己</button>
+                  <button type="button" class="chip-btn" onclick="quickFillThanks('資源教室老師')">資源教室老師</button>
+                  <button type="button" class="chip-btn" onclick="quickFillThanks('我的同組同學')">我的同組同學</button>
+                  <button type="button" class="chip-btn" onclick="quickFillThanks('坐我旁邊的夥伴')">坐我旁邊的夥伴</button>
+                </div>
+                <input type="text" id="stu-thanks-who" class="field-input" placeholder="例如：小宇、班導師、每天準時起床的自己" oninput="onStudentFieldChange()">
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="stu-thanks-msg">我想對他（或自己）說的一句話</label>
+                <textarea id="stu-thanks-msg" class="field-textarea" placeholder="寫下一句暖心的話，等等有機會送到老師大螢幕感謝牆上喔！" oninput="onStudentFieldChange()"></textarea>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="stu-wish">給資源教室／老師的小建議（許願池）</label>
+                <div class="chip-row" aria-label="許願靈感標籤">
+                  <button type="button" class="chip-btn" onclick="appendWishChip('希望下學期有桌遊或小組交流活動')">＋ 桌遊交流</button>
+                  <button type="button" class="chip-btn" onclick="appendWishChip('希望能教筆記整理或考前複習技巧')">＋ 筆記複習技巧</button>
+                  <button type="button" class="chip-btn" onclick="appendWishChip('希望有安靜自習與放空休息時間')">＋ 安靜休息空間</button>
+                </div>
+                <textarea id="stu-wish" class="field-textarea" placeholder="下學期希望提供什麼協助，或舉辦什麼活動？" oninput="onStudentFieldChange()"></textarea>
+              </div>
+            </div>
+
+            <div class="mvp-preview-card">
+              <div class="tag tag-black" style="margin-bottom: var(--space-sm);">MVP 感謝小卡預覽</div>
+              <p style="margin: 0 0 var(--space-xs) 0; font-weight: 700;">致：<span id="preview-thanks-who">（還沒填寫對象）</span></p>
+              <p style="margin: 0 0 var(--space-md) 0; font-size: 1.0625rem; font-weight: 900; min-height: 3.5rem;" id="preview-thanks-msg">寫下想對他說的一句話，這張積木小卡就會發光！</p>
+              <div style="border-top: var(--border-medium); padding-top: var(--space-sm); font-size: 0.875rem; font-weight: 700;">
+                許願池：<span id="preview-wish">尚未填寫許願</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="submit-banner" style="margin-top: var(--space-lg); margin-bottom: 0;">
+            <div>
+              <strong style="font-size: 1.0625rem;">先傳給老師看看目前的暖心紀錄！</strong>
+              <p style="margin: 0; font-size: 0.875rem;">送出後老師大螢幕會即時收到，等第三關簽名完成後還可以再次更新送出喔。</p>
+            </div>
+            <div>
+              <button type="button" class="btn btn-blue" onclick="submitStudentWork()">
+                <i data-lucide="send" aria-hidden="true"></i>
+                <span>送出資料給老師</span>
+              </button>
+            </div>
+          </div>
+          <div class="inline-notice is-success" id="mid-submit-feedback" hidden></div>
+        </div>
+      </article>
+
+      <!-- STAGE 3: 第三關尋找同頻夥伴簽名 -->
+      <article class="brick-block accent-green stage-section is-locked" id="stage-box-3">
+        <div class="lego-stud-strip strip-green" aria-hidden="true">
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span>
+        </div>
+
+        <div class="stage-lock-overlay" id="lock-overlay-3">
+          <div class="lock-card">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="14" y="26" width="36" height="30" fill="var(--positive)" stroke="var(--outline)" stroke-width="3"/>
+              <rect x="20" y="20" width="8" height="6" fill="var(--positive)" stroke="var(--outline)" stroke-width="3"/>
+              <rect x="36" y="20" width="8" height="6" fill="var(--positive)" stroke="var(--outline)" stroke-width="3"/>
+              <path d="M22 26 V16 A10 10 0 0 1 42 16 V26" fill="none" stroke="var(--outline)" stroke-width="4"/>
+              <circle cx="32" cy="40" r="4" fill="var(--surface-white)"/>
+            </svg>
+            <h3 style="margin:0;font-weight:900;">🔒 階段 3 積木鎖定中</h3>
+            <p style="margin:0;color:var(--on-surface-variant);">等老師宣布進入破冰時間，就能起立尋找「同頻率夥伴」並用觸控板簽名囉！</p>
+          </div>
+        </div>
+
+        <div class="brick-body stage-content-inert">
+          <div class="section-open">
+            <div>
+              <span class="section-kicker kicker-green">階段 3｜第三關破冰任務（約 5–6 分鐘）</span>
+              <h2 class="section-title">🤝 尋找「同頻率夥伴」大搜查</h2>
+            </div>
+            <span class="tag tag-green" id="partner-status-tag">已收集 0 / 2 位夥伴</span>
+          </div>
+
+          <div class="steps-banner">
+            <div class="step-tile">
+              <span class="tag tag-yellow">Step 1｜主動打招呼</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem;">拿著你的平板或學習單，走到一位還不認識的同學旁邊，微笑說：「嗨！我們來對一下學習單！」</p>
+            </div>
+            <div class="step-tile">
+              <span class="tag tag-blue">Step 2｜尋找共同點</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem;">看看你們在「第一關」或「第二關」有沒有勾選到一樣的項目或天氣！（例如：都有聊動漫、都選晴時多雲）</p>
+            </div>
+            <div class="step-tile">
+              <span class="tag tag-green">Step 3｜簽名蓋章過關</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem;">找到至少 1 個共同點後，請對方直接在下方手寫畫板簽名，收集滿 2 位夥伴就大功告成！</p>
+            </div>
+          </div>
+
+          <div class="partners-grid">
+            <!-- Partner 1 -->
+            <div class="partner-card">
+              <h3 style="margin: 0 0 var(--space-md) 0; font-weight: 900;">★ 同頻率夥伴 1</h3>
+              <div class="field-group">
+                <label class="field-label" for="partner-1-name">夥伴的名字（或綽號）</label>
+                <input type="text" id="partner-1-name" class="field-input" placeholder="請夥伴寫下名字" oninput="onStudentFieldChange()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="partner-1-common">我們都勾了／共同點（可點選快速標籤或自行輸入）</label>
+                <div class="chip-row" id="partner-1-quick-chips"></div>
+                <input type="text" id="partner-1-common" class="field-input" placeholder="例如：我們都有聊動漫、都選晴時多雲" oninput="onStudentFieldChange()">
+              </div>
+              <div class="field-group" style="margin-bottom: var(--space-xs);">
+                <span class="field-label">夥伴手寫簽名板（用手指或滑鼠簽名）</span>
+              </div>
+              <div class="sig-pad-wrap">
+                <canvas id="sig-canvas-1" class="sig-canvas" width="460" height="170"></canvas>
+              </div>
+              <div class="sig-toolbar">
+                <div style="display:flex;align-items:center;gap:var(--space-xs);">
+                  <span style="font-size:0.8125rem;font-weight:700;">畫筆：</span>
+                  <button type="button" class="ink-dot-btn is-active" id="ink-1-black" aria-label="黑色畫筆" onclick="setPenColor(1, 'black')"></button>
+                  <button type="button" class="ink-dot-btn ink-blue" id="ink-1-blue" aria-label="藍色畫筆" onclick="setPenColor(1, 'blue')"></button>
+                  <button type="button" class="ink-dot-btn ink-red" id="ink-1-red" aria-label="紅色畫筆" onclick="setPenColor(1, 'red')"></button>
+                  <button type="button" class="ink-dot-btn ink-green" id="ink-1-green" aria-label="綠色畫筆" onclick="setPenColor(1, 'green')"></button>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="clearSignature(1)">清除重簽</button>
+              </div>
+            </div>
+
+            <!-- Partner 2 -->
+            <div class="partner-card">
+              <h3 style="margin: 0 0 var(--space-md) 0; font-weight: 900;">★ 同頻率夥伴 2</h3>
+              <div class="field-group">
+                <label class="field-label" for="partner-2-name">夥伴的名字（或綽號）</label>
+                <input type="text" id="partner-2-name" class="field-input" placeholder="請夥伴寫下名字" oninput="onStudentFieldChange()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="partner-2-common">我們都勾了／共同點（可點選快速標籤或自行輸入）</label>
+                <div class="chip-row" id="partner-2-quick-chips"></div>
+                <input type="text" id="partner-2-common" class="field-input" placeholder="例如：都有互相提醒帶課本" oninput="onStudentFieldChange()">
+              </div>
+              <div class="field-group" style="margin-bottom: var(--space-xs);">
+                <span class="field-label">夥伴手寫簽名板（用手指或滑鼠簽名）</span>
+              </div>
+              <div class="sig-pad-wrap">
+                <canvas id="sig-canvas-2" class="sig-canvas" width="460" height="170"></canvas>
+              </div>
+              <div class="sig-toolbar">
+                <div style="display:flex;align-items:center;gap:var(--space-xs);">
+                  <span style="font-size:0.8125rem;font-weight:700;">畫筆：</span>
+                  <button type="button" class="ink-dot-btn is-active" id="ink-2-black" aria-label="黑色畫筆" onclick="setPenColor(2, 'black')"></button>
+                  <button type="button" class="ink-dot-btn ink-blue" id="ink-2-blue" aria-label="藍色畫筆" onclick="setPenColor(2, 'blue')"></button>
+                  <button type="button" class="ink-dot-btn ink-red" id="ink-2-red" aria-label="紅色畫筆" onclick="setPenColor(2, 'red')"></button>
+                  <button type="button" class="ink-dot-btn ink-green" id="ink-2-green" aria-label="綠色畫筆" onclick="setPenColor(2, 'green')"></button>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="clearSignature(2)">清除重簽</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- STAGE 4: 全場共鳴互動 & 成果留存 -->
+      <article class="brick-block accent-black stage-section is-locked" id="stage-box-4">
+        <div class="lego-stud-strip strip-black" aria-hidden="true">
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          <span class="stud-dot"></span><span class="stud-dot"></span>
+        </div>
+
+        <div class="stage-lock-overlay" id="lock-overlay-4">
+          <div class="lock-card">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="14" y="26" width="36" height="30" fill="var(--primary)" stroke="var(--outline)" stroke-width="3"/>
+              <rect x="20" y="20" width="8" height="6" fill="var(--primary)" stroke="var(--outline)" stroke-width="3"/>
+              <rect x="36" y="20" width="8" height="6" fill="var(--primary)" stroke="var(--outline)" stroke-width="3"/>
+              <path d="M22 26 V16 A10 10 0 0 1 42 16 V26" fill="none" stroke="var(--outline)" stroke-width="4"/>
+              <circle cx="32" cy="40" r="4" fill="var(--primary-container)"/>
+            </svg>
+            <h3 style="margin:0;font-weight:900;">🔒 階段 4 積木鎖定中</h3>
+            <p style="margin:0;color:var(--on-surface-variant);">最後階段將由老師帶領全場共鳴舉手，並開放下載你的專屬回顧小卡與 PDF！</p>
+          </div>
+        </div>
+
+        <div class="brick-body stage-content-inert">
+          <div class="section-open">
+            <div>
+              <span class="section-kicker kicker-yellow">階段 4｜全場共鳴與成果留存（約 6 分鐘）</span>
+              <h2 class="section-title">🙋‍♂️ 看看誰跟我們一樣！全場共鳴舉手題</h2>
+            </div>
+          </div>
+
+          <div class="resonance-projector-card">
+            <span class="resonance-q-num" id="stu-res-num">共鳴題 1 / 5</span>
+            <p class="resonance-q-text" id="stu-res-text">1. 第二關選「☀️ 晴空萬里」或「⛅ 晴時多雲」的同學請舉手！</p>
+            <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:var(--space-sm);">
+                <button type="button" class="btn btn-sm" onclick="stepResonance(-1)">◀ 上一題</button>
+                <button type="button" class="btn btn-sm" onclick="stepResonance(1)">下一題 ▶</button>
+              </div>
+              <button type="button" class="btn btn-yellow" id="stu-raise-hand-btn" onclick="toggleStudentRaiseHand()">
+                <span>🙋‍♂️ 我有符合！點我舉手響應</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Final Submit CTA -->
+          <div class="submit-banner">
+            <div>
+              <h3 style="margin:0 0 var(--space-xs) 0;font-weight:900;">完成所有積木關卡了！別忘了送出給老師</h3>
+              <p style="margin:0;font-size:0.9375rem;">送出後老師大螢幕統計圖與感謝 MVP 牆就會立即更新你的內容喔。</p>
+            </div>
+            <button type="button" class="btn btn-green" onclick="submitStudentWork()">
+              <i data-lucide="check-circle" aria-hidden="true"></i>
+              <span>確認送出資料給老師</span>
+            </button>
+          </div>
+          <div class="inline-notice is-success" id="final-submit-feedback" hidden></div>
+
+          <!-- Keepsake Export -->
+          <div class="brick-block" style="background: var(--surface-white); box-shadow: var(--offset-shadow-sm); margin-top: var(--space-lg);">
+            <div class="brick-body">
+              <h3 style="margin: 0 0 var(--space-xs) 0; font-weight: 900;">🎁 我的成果留存</h3>
+              <p style="margin: 0; color: var(--on-surface-variant);">把這學期的足跡與夥伴簽名好好保存下來吧！</p>
+              <div class="keepsake-actions">
+                <button type="button" class="btn btn-yellow" onclick="downloadStudentTextCard()">
+                  <i data-lucide="download" aria-hidden="true"></i>
+                  <span>下載文字小卡 (.txt)</span>
+                </button>
+                <button type="button" class="btn btn-blue" onclick="printStudentWorksheet()">
+                  <i data-lucide="printer" aria-hidden="true"></i>
+                  <span>列印 / 存成 PDF 學習單</span>
+                </button>
+                <button type="button" class="btn" id="btn-next-student" onclick="resetStudentDraftForNext(this)">
+                  <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                  <span>切換下一位同學填寫</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="closing-warm-box">
+            <h3 style="margin: 0 0 var(--space-xs) 0; font-weight: 900;">💛 謝謝每一位認真的你</h3>
+            <p style="margin: 0;">這學期無論是主動伸出援手、或是勇敢接受幫助、努力適應課堂，每一個微小的互動，都讓我們的班級變得更溫暖。別忘了把學習單交給老師，我們下學期繼續一起加油！</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== TEACHER PROJECTOR CONSOLE ==================== -->
+    <section id="teacher-view" class="view-hidden" aria-label="老師投影引導台">
+
+      <!-- Top Teacher Control Bar: Timer + Stage Unlocker -->
+      <div class="teacher-control-grid">
+
+        <!-- Stage Unlock Console -->
+        <article class="brick-block accent-yellow">
+          <div class="lego-stud-strip" aria-hidden="true">
+            <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+            <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          </div>
+          <div class="brick-body">
+            <div class="section-open" style="margin-bottom: var(--space-md); padding-bottom: var(--space-sm);">
+              <div>
+                <span class="section-kicker kicker-yellow">STEP CONTROL｜即時同步</span>
+                <h2 class="section-title">學生操作階段解鎖控制台</h2>
+              </div>
+              <span class="tag tag-black" id="teacher-stage-indicator">已開放至階段 0</span>
+            </div>
+
+            <div class="stage-control-row" role="group" aria-label="設定開放階段">
+              <button type="button" class="stage-ctrl-btn is-current-limit" id="t-stage-btn-0" onclick="setTeacherUnlockedStage(0)">
+                <span>階段 0</span><small>開場名牌</small>
+              </button>
+              <button type="button" class="stage-ctrl-btn" id="t-stage-btn-1" onclick="setTeacherUnlockedStage(1)">
+                <span>階段 1</span><small>足跡天氣</small>
+              </button>
+              <button type="button" class="stage-ctrl-btn" id="t-stage-btn-2" onclick="setTeacherUnlockedStage(2)">
+                <span>階段 2</span><small>感謝許願</small>
+              </button>
+              <button type="button" class="stage-ctrl-btn" id="t-stage-btn-3" onclick="setTeacherUnlockedStage(3)">
+                <span>階段 3</span><small>夥伴簽名</small>
+              </button>
+              <button type="button" class="stage-ctrl-btn" id="t-stage-btn-4" onclick="setTeacherUnlockedStage(4)">
+                <span>階段 4</span><small>共鳴留存</small>
+              </button>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);">
+              <button type="button" class="btn btn-yellow btn-sm" onclick="advanceTeacherStage()">
+                <i data-lucide="arrow-right-circle" aria-hidden="true"></i>
+                <span>推進下一關</span>
+              </button>
+              <button type="button" class="btn btn-green btn-sm" onclick="setTeacherUnlockedStage(4)">
+                <i data-lucide="unlock" aria-hidden="true"></i>
+                <span>全部解鎖 (0–4)</span>
+              </button>
+              <button type="button" class="btn btn-sm" onclick="setTeacherUnlockedStage(0)">
+                <i data-lucide="lock" aria-hidden="true"></i>
+                <span>重設回階段 0</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 20-Minute Activity Countdown Timer -->
+        <article class="brick-block accent-blue">
+          <div class="lego-stud-strip strip-blue" aria-hidden="true">
+            <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+            <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+          </div>
+          <div class="brick-body">
+            <div class="section-open" style="margin-bottom: var(--space-md); padding-bottom: var(--space-sm);">
+              <div>
+                <span class="section-kicker kicker-blue">20 MIN TIMER｜活動節奏</span>
+                <h2 class="section-title">活動倒數計時器</h2>
+              </div>
+              <span class="tag" id="timer-status-tag">待命中</span>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-md);">
+              <div class="timer-display" id="timer-clock-text">20:00</div>
+              <div style="display:flex;flex-wrap:wrap;gap:var(--space-xs);">
+                <button type="button" class="btn btn-blue btn-sm" id="btn-timer-toggle" onclick="toggleTimer()">▶ 開始</button>
+                <button type="button" class="btn btn-sm" onclick="resetTimer(1200)">↺ 重設 20:00</button>
+              </div>
+            </div>
+
+            <div class="chip-row" style="margin-bottom: 0; margin-top: var(--space-xs);">
+              <button type="button" class="chip-btn" onclick="resetTimer(120)">開場公約 2:00</button>
+              <button type="button" class="chip-btn" onclick="resetTimer(480)">個人沉澱 8:00</button>
+              <button type="button" class="chip-btn" onclick="resetTimer(360)">破冰簽名 6:00</button>
+              <button type="button" class="chip-btn" onclick="resetTimer(360)">全場共鳴 6:00</button>
+              <button type="button" class="chip-btn" onclick="resetTimer(1200)">全程 20:00</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Teacher Data Toolbar -->
+      <article class="brick-block accent-black">
+        <div class="brick-body" style="display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:var(--space-md);">
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:end;">
+            <button type="button" class="btn btn-yellow" onclick="loadDemoStudents30()">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              <span>模擬載入 30 位學生示範資料</span>
+            </button>
+            <button type="button" class="btn btn-blue" onclick="exportClassCSV()">
+              <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+              <span>匯出全班 30 人資料 (CSV)</span>
+            </button>
+            <button type="button" class="btn" onclick="exportClassTXT()">
+              <i data-lucide="file-text" aria-hidden="true"></i>
+              <span>匯出清單文字檔 (TXT)</span>
+            </button>
+            <button type="button" class="btn btn-danger" id="btn-clear-class" onclick="clearAllSubmissions(this)">
+              <i data-lucide="trash-2" aria-hidden="true"></i>
+              <span>清空全班資料</span>
+            </button>
+          </div>
+          <div class="field-group" style="margin-bottom:0; width:150px;">
+            <label class="field-label" for="teacher-target-count">全班應到人數</label>
+            <input type="number" id="teacher-target-count" class="field-input" min="1" max="100" value="30" oninput="onTargetCountChange(this.value)">
+          </div>
+        </div>
+      </article>
+
+      <!-- KPI Summary Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-yellow">
+          <div class="kpi-label">已繳交人數統計</div>
+          <div class="kpi-value" id="kpi-submitted-ratio">0 / 30 人</div>
+          <div class="lego-bar-track"><div class="lego-bar-fill fill-black" id="kpi-submitted-bar" style="width:0%"></div></div>
+          <div style="font-size:0.875rem;font-weight:700;" id="kpi-submitted-pct">繳交率 0%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">全班能量主調天氣</div>
+          <div class="kpi-value" id="kpi-top-weather" style="font-size:1.5rem;">尚無資料</div>
+          <div style="font-size:0.875rem;color:var(--on-surface-variant);" id="kpi-top-weather-sub">等待學生送出</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">最熱門日常足跡 #1</div>
+          <div class="kpi-value" id="kpi-top-footprint" style="font-size:1.25rem;line-height:1.3;">尚無資料</div>
+          <div style="font-size:0.875rem;color:var(--on-surface-variant);" id="kpi-top-footprint-sub">等待學生送出</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">感謝 MVP 暖心小卡</div>
+          <div class="kpi-value" id="kpi-mvp-count">0 則</div>
+          <div style="font-size:0.875rem;color:var(--on-surface-variant);" id="kpi-wish-count">許願建議 0 則</div>
+        </div>
+      </div>
+
+      <!-- Charts Row: Weather Chart + Footprints Ranking -->
+      <div class="dashboard-charts-grid">
+        <article class="brick-block accent-red">
+          <div class="brick-body">
+            <div class="section-open" style="margin-bottom: var(--space-md);">
+              <div>
+                <span class="section-kicker">WEATHER ANALYTICS</span>
+                <h3 class="section-title">全班學期能量天氣分佈圖</h3>
+              </div>
+              <div style="display:flex;gap:var(--space-xs);">
+                <button type="button" class="btn btn-sm is-active" id="chart-btn-bar" onclick="setWeatherChartType('bar')">長條圖</button>
+                <button type="button" class="btn btn-sm" id="chart-btn-pie" onclick="setWeatherChartType('doughnut')">圓餅圖</button>
+              </div>
+            </div>
+            <div class="chart-box" style="min-height: 300px;">
+              <canvas id="weather-chart-canvas"></canvas>
+            </div>
+            <div class="weather-stats-list" id="weather-stats-pills"></div>
+          </div>
+        </article>
+
+        <article class="brick-block accent-blue">
+          <div class="brick-body">
+            <div class="section-open" style="margin-bottom: var(--space-md);">
+              <div>
+                <span class="section-kicker kicker-blue">TOP ACHIEVEMENTS</span>
+                <h3 class="section-title">最熱門日常足跡成就排行榜</h3>
+              </div>
+            </div>
+            <div class="rank-list" id="footprint-rank-list"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Teacher Resonance Big-Card Projector -->
+      <article class="brick-block accent-yellow">
+        <div class="brick-body">
+          <div class="section-open" style="margin-bottom: var(--space-md);">
+            <div>
+              <span class="section-kicker kicker-yellow">STAGE 4 PROJECTOR｜全場共鳴時間</span>
+              <h3 class="section-title">🙋‍♂️ 全場共鳴大字卡舉手題輪播</h3>
+            </div>
+            <div style="display:flex;gap:var(--space-xs);">
+              <button type="button" class="btn btn-sm" onclick="stepTeacherResonance(-1)">◀ 上一題</button>
+              <button type="button" class="btn btn-yellow btn-sm" onclick="stepTeacherResonance(1)">下一題 ▶</button>
+            </div>
+          </div>
+          <div style="background:var(--surface-white);border:var(--border-thick);padding:var(--space-lg);">
+            <span class="resonance-q-num" id="teacher-res-num">共鳴題 1 / 5</span>
+            <p class="resonance-q-text" id="teacher-res-text" style="margin-bottom:var(--space-xs);">1. 第二關選「☀️ 晴空萬里」或「⛅ 晴時多雲」的同學請舉手！</p>
+            <p style="margin:0;color:var(--on-surface-variant);font-weight:700;" id="teacher-res-stat">即時提示：點擊學生共鳴或切換下一題引導舉手分享</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Gratitude MVP Wall -->
+      <article class="brick-block accent-green">
+        <div class="brick-body">
+          <div class="section-open" style="margin-bottom: var(--space-md);">
+            <div>
+              <span class="section-kicker kicker-green">GRATITUDE MVP WALL｜即時卡片流</span>
+              <h3 class="section-title">💛 感謝 MVP 牆（點擊卡片可大字放大投影）</h3>
+            </div>
+            <button type="button" class="btn btn-yellow" onclick="openSpotlightAt(0)">
+              <i data-lucide="maximize-2" aria-hidden="true"></i>
+              <span>開啟單張大字輪播分享</span>
+            </button>
+          </div>
+
+          <div class="chip-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="chip-btn is-active" id="mvp-filter-all" onclick="setMvpFilter('all')">全部留言</button>
+            <button type="button" class="chip-btn" id="mvp-filter-peer" onclick="setMvpFilter('peer')">感謝同學</button>
+            <button type="button" class="chip-btn" id="mvp-filter-teacher" onclick="setMvpFilter('teacher')">感謝老師</button>
+            <button type="button" class="chip-btn" id="mvp-filter-self" onclick="setMvpFilter('self')">感謝自己</button>
+          </div>
+
+          <div class="mvp-wall-grid" id="mvp-wall-grid"></div>
+        </div>
+      </article>
+
+      <!-- Wishpool & Complete 30+ Student Roster Table -->
+      <article class="brick-block accent-black">
+        <div class="brick-body">
+          <div class="section-open" style="margin-bottom: var(--space-md);">
+            <div>
+              <span class="section-kicker">CLASS ROSTER &amp; WISHPOOL</span>
+              <h3 class="section-title">📋 全班繳交明細與許願池總覽（支援 30+ 位學生）</h3>
+            </div>
+            <div class="field-group" style="margin-bottom:0;min-width:240px;">
+              <label class="field-label" for="roster-search">搜尋姓名、班級或建議</label>
+              <input type="text" id="roster-search" class="field-input" placeholder="輸入關鍵字篩選..." oninput="renderTeacherDashboard()">
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="roster-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>班級</th>
+                  <th>姓名／綽號</th>
+                  <th>學期天氣</th>
+                  <th>足跡數</th>
+                  <th>同頻夥伴</th>
+                  <th>感謝 MVP 對象與一句話</th>
+                  <th>資源教室許願／建議</th>
+                </tr>
+              </thead>
+              <tbody id="roster-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== TEACHER PASSWORD MODAL ==================== -->
+  <div class="modal-backdrop" id="teacher-auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-panel">
+      <div class="lego-stud-strip strip-blue" aria-hidden="true">
+        <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+        <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+      </div>
+      <div class="modal-body">
+        <h2 id="auth-modal-title" style="margin:0 0 var(--space-sm) 0;font-weight:900;">老師投影引導台驗證</h2>
+        <p style="margin:0 0 var(--space-md) 0;color:var(--on-surface-variant);">請輸入管理密碼以開啟老師控制台與全班統計看板。</p>
+
+        <div class="error-banner" id="auth-error-msg" hidden>密碼不正確，請重新輸入</div>
+
+        <form id="teacher-auth-form" onsubmit="submitTeacherPassword(event)">
+          <div class="field-group">
+            <label class="field-label" for="teacher-pass-input">管理密碼</label>
+            <input type="password" id="teacher-pass-input" class="field-input" inputmode="numeric" autocomplete="off" required>
+          </div>
+          <div style="display:flex;gap:var(--space-sm);justify-content:flex-end;margin-top:var(--space-lg);">
+            <button type="button" class="btn" id="btn-auth-cancel" onclick="closeAuthModal()">取消</button>
+            <button type="submit" class="btn btn-blue">驗證進入</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MVP SPOTLIGHT CAROUSEL MODAL ==================== -->
+  <div class="modal-backdrop" id="spotlight-modal" hidden role="dialog" aria-modal="true" aria-labelledby="spotlight-author">
+    <div class="modal-panel spotlight-panel">
+      <div class="lego-stud-strip" aria-hidden="true">
+        <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+        <span class="stud-dot"></span><span class="stud-dot"></span><span class="stud-dot"></span>
+        <span class="stud-dot"></span><span class="stud-dot"></span>
+      </div>
+      <div class="modal-body" style="background: var(--primary-container);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-md);gap:var(--space-sm);">
+          <span class="tag tag-black" id="spotlight-counter">第 1 / 1 張</span>
+          <button type="button" class="btn btn-sm" onclick="closeSpotlight()">關閉投影</button>
+        </div>
+
+        <div style="background:var(--surface-white);border:var(--border-thick);box-shadow:var(--offset-shadow);padding:var(--space-xl);margin-bottom:var(--space-lg);">
+          <div style="font-weight:700;color:var(--on-surface-variant);margin-bottom:var(--space-xs);" id="spotlight-author">來自：同學</div>
+          <div style="font-size:1.35rem;font-weight:900;color:var(--tertiary);margin-bottom:var(--space-md);" id="spotlight-target">致：感謝對象</div>
+          <p style="font-size:clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);font-weight:900;line-height:1.4;margin:0;" id="spotlight-quote">謝謝你！</p>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+          <div style="display:flex;gap:var(--space-sm);">
+            <button type="button" class="btn" onclick="stepSpotlight(-1)">◀ 上一張</button>
+            <button type="button" class="btn" onclick="stepSpotlight(1)">下一張 ▶</button>
+          </div>
+          <button type="button" class="btn btn-blue" id="btn-spotlight-autoplay" onclick="toggleSpotlightAutoplay()">▶ 自動輪播 (5秒)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // ==================== CONSTANTS & DEFINITIONS ====================
+    const TEACHER_PASS = `6296`;
+    const CHANNEL_NAME = `lego_semester_review_v1`;
+
+    const FOOTPRINT_ITEMS = [
+      { id: `fp1`, label: `曾經在課堂上努力抄寫或整理重點筆記` },
+      { id: `fp2`, label: `曾經和同學一起完成過分組報告、實驗或實作任務` },
+      { id: `fp3`, label: `曾經提醒過同學（或被同學提醒）「記得帶課本／交作業／換教室」` },
+      { id: `fp4`, label: `曾經在遇到課業或生活困難時，主動向同學或老師求助（或幫忙別人）` },
+      { id: `fp5`, label: `曾經和同學聊過課業以外的話題（例如：遊戲、動漫、美食、追星、假日生活）` },
+      { id: `fp6`, label: `覺得自己這學期在「溝通表達」或「耐心」上有進步` }
+    ];
+
+    const WEATHER_ITEMS = [
+      { id: `sunny`, emoji: `☀️`, label: `晴空萬里`, desc: `超順利` },
+      { id: `partly_cloudy`, emoji: `⛅`, label: `晴時多雲`, desc: `偶爾累但還不錯` },
+      { id: `drizzle`, emoji: `🌦️`, label: `綿綿細雨／陣雨過後`, desc: `遇到困難但解決了` },
+      { id: `rainbow_storm`, emoji: `⛈️`, label: `雷陣雨後見彩虹`, desc: `覺得很有挑戰但撐過了` }
+    ];
+
+    const RESONANCE_QUESTIONS = [
+      `1. 第二關選「☀️ 晴空萬里」或「⛅ 晴時多雲」的同學請舉手！`,
+      `2. 這學期有跟同學「聊過課業以外話題（遊戲、動漫、美食等）」的同學請舉手！`,
+      `3. 覺得自己這學期「更有耐心或溝通表達進步」的同學請舉手！`,
+      `4. 剛剛有成功收集到「2 位同頻率夥伴簽名」的請舉手！`,
+      `5. ✨ 自由分享時刻：有沒有人想唸出你寫給感謝對象的一句話？`
+    ];
+
+    const AVATAR_COLORS = {
+      yellow: `--primary-container`,
+      blue: `--tertiary`,
+      green: `--positive`,
+      red: `--secondary`
+    };
+
+    const PEN_COLOR_TOKENS = {
+      black: `--primary`,
+      blue: `--tertiary`,
+      red: `--secondary`,
+      green: `--positive`
+    };
+
+    // ==================== APPLICATION STATE ====================
+    function createEmptyDraft() {
+      const uid = `stu_` + Date.now() + `_` + Math.random().toString(36).slice(2, 7);
+      return {
+        id: uid,
+        className: ``,
+        name: ``,
+        avatarColor: `yellow`,
+        mood: `smile`,
+        footprints: [],
+        customEvent: ``,
+        weather: ``,
+        thanksWho: ``,
+        thanksMsg: ``,
+        wish: ``,
+        partner1Name: ``,
+        partner1Common: ``,
+        partner1Strokes: [],
+        partner2Name: ``,
+        partner2Common: ``,
+        partner2Strokes: [],
+        raisedHands: [],
+        submittedAt: ``
+      };
+    }
+
+    let appState = {
+      unlockedStage: 0,
+      targetCount: 30,
+      teacherResonanceIndex: 0,
+      submissions: [],
+      studentDraft: createEmptyDraft()
+    };
+
+    let currentRole = `student`;
+    let isTeacherAuthed = false;
+    let urlLockedStudent = false;
+    let studentResonanceIndex = 0;
+    let weatherChartType = `bar`;
+    let weatherChartInstance = null;
+    let mvpFilter = `all`;
+    let spotlightIndex = 0;
+    let spotlightAutoTimer = null;
+    let timerSeconds = 1200;
+    let timerInterval = null;
+    let broadcastChannel = null;
+
+    const penColors = { 1: `black`, 2: `black` };
+    const isDrawing = { 1: false, 2: false };
+    let currentStroke = { 1: [], 2: [] };
+
+    // ==================== HELPERS ====================
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || `currentColor`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function initBroadcastChannel() {
+      try {
+        if (typeof BroadcastChannel !== `undefined`) {
+          broadcastChannel = new BroadcastChannel(CHANNEL_NAME);
+          broadcastChannel.onmessage = function(ev) {
+            const msg = ev.data;
+            if (!msg || typeof msg !== `object`) return;
+            if (msg.type === `STATE_SYNC` && msg.payload) {
+              if (typeof msg.payload.unlockedStage === `number`) {
+                appState.unlockedStage = msg.payload.unlockedStage;
+              }
+              if (typeof msg.payload.targetCount === `number`) {
+                appState.targetCount = msg.payload.targetCount;
+              }
+              if (Array.isArray(msg.payload.submissions)) {
+                appState.submissions = msg.payload.submissions;
+              }
+              if (typeof msg.payload.teacherResonanceIndex === `number`) {
+                appState.teacherResonanceIndex = msg.payload.teacherResonanceIndex;
+              }
+              applyStageLocks();
+              if (currentRole === `teacher` && isTeacherAuthed) {
+                renderTeacherDashboard();
+              }
+            }
+          };
+        }
+      } catch (err) {
+        broadcastChannel = null;
+      }
+    }
+
+    function broadcastSync() {
+      if (!broadcastChannel) return;
+      try {
+        broadcastChannel.postMessage({
+          type: `STATE_SYNC`,
+          payload: {
+            unlockedStage: appState.unlockedStage,
+            targetCount: appState.targetCount,
+            teacherResonanceIndex: appState.teacherResonanceIndex,
+            submissions: appState.submissions
+          }
+        });
+      } catch (err) {
+        // Ignore broadcast errors in restricted contexts
+      }
+    }
+
+    async function persistState() {
+      broadcastSync();
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore size/context error gracefully
+        }
+      }
+    }
+
+    function triggerDownload(content, contentType, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: contentType,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        return;
+      }
+      const blob = new Blob([content], { type: contentType + `;charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== URL ROLE & AUTH ====================
+    function parseRoleFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get(`role`);
+      const switcher = document.getElementById(`role-switcher-bar`);
+
+      if (role === `student`) {
+        urlLockedStudent = true;
+        if (switcher) switcher.classList.add(`view-hidden`);
+        switchToStudentView();
+      } else if (role === `teacher`) {
+        requestTeacherMode();
+      }
+    }
+
+    function switchToStudentView() {
+      currentRole = `student`;
+      const stuView = document.getElementById(`student-view`);
+      const teaView = document.getElementById(`teacher-view`);
+      const btnStu = document.getElementById(`btn-mode-student`);
+      const btnTea = document.getElementById(`btn-mode-teacher`);
+
+      if (stuView) stuView.classList.remove(`view-hidden`);
+      if (teaView) teaView.classList.add(`view-hidden`);
+      if (btnStu) btnStu.classList.add(`is-active`);
+      if (btnTea) btnTea.classList.remove(`is-active`);
+      applyStageLocks();
+    }
+
+    function requestTeacherMode() {
+      if (urlLockedStudent) return;
+      if (isTeacherAuthed) {
+        enterTeacherView();
+        return;
+      }
+      const modal = document.getElementById(`teacher-auth-modal`);
+      const errBox = document.getElementById(`auth-error-msg`);
+      const input = document.getElementById(`teacher-pass-input`);
+      if (errBox) errBox.hidden = true;
+      if (input) input.value = ``;
+      if (modal) {
+        modal.hidden = false;
+        if (input) input.focus();
+      }
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById(`teacher-auth-modal`);
+      if (modal) modal.hidden = true;
+    }
+
+    function submitTeacherPassword(ev) {
+      if (ev) ev.preventDefault();
+      const input = document.getElementById(`teacher-pass-input`);
+      const errBox = document.getElementById(`auth-error-msg`);
+      const val = input ? input.value.trim() : ``;
+
+      if (val === TEACHER_PASS) {
+        isTeacherAuthed = true;
+        closeAuthModal();
+        enterTeacherView();
+      } else {
+        if (errBox) {
+          errBox.textContent = `密碼不正確，請重新輸入`;
+          errBox.hidden = false;
+        }
+        if (input) {
+          input.value = ``;
+          input.focus();
+        }
+      }
+    }
+
+    function enterTeacherView() {
+      currentRole = `teacher`;
+      const stuView = document.getElementById(`student-view`);
+      const teaView = document.getElementById(`teacher-view`);
+      const btnStu = document.getElementById(`btn-mode-student`);
+      const btnTea = document.getElementById(`btn-mode-teacher`);
+
+      if (stuView) stuView.classList.add(`view-hidden`);
+      if (teaView) teaView.classList.remove(`view-hidden`);
+      if (btnStu) btnStu.classList.remove(`is-active`);
+      if (btnTea) btnTea.classList.add(`is-active`);
+
+      renderTeacherDashboard();
+    }
+
+    // ==================== STAGE UNLOCKING ====================
+    function applyStageLocks() {
+      const maxStage = appState.unlockedStage || 0;
+      const stageLabels = [
+        `階段 0｜開場名牌`,
+        `階段 1｜日常足跡與天氣`,
+        `階段 2｜感謝 MVP 與許願`,
+        `階段 3｜同頻夥伴簽名`,
+        `階段 4｜全場共鳴與留存`
+      ];
+
+      const headerBadge = document.getElementById(`header-stage-badge`);
+      if (headerBadge) {
+        headerBadge.textContent = `目前開放：` + (stageLabels[maxStage] || stageLabels[0]);
+      }
+
+      for (let i = 0; i <= 4; i++) {
+        const box = document.getElementById(`stage-box-` + i);
+        const pill = document.getElementById(`nav-pill-` + i);
+        const statusEl = document.getElementById(`pill-status-` + i);
+        const tBtn = document.getElementById(`t-stage-btn-` + i);
+
+        const unlocked = i <= maxStage;
+
+        if (box) {
+          box.classList.toggle(`is-unlocked`, unlocked);
+          box.classList.toggle(`is-locked`, !unlocked);
+        }
+        if (pill) {
+          pill.classList.toggle(`unlocked`, unlocked);
+          pill.classList.toggle(`current`, i === maxStage);
+        }
+        if (statusEl) {
+          statusEl.textContent = unlocked ? (i === maxStage ? `進行中` : `✓ 已開放`) : `🔒 等待解鎖`;
+        }
+        if (tBtn) {
+          tBtn.classList.toggle(`is-unlocked`, unlocked && i < maxStage);
+          tBtn.classList.toggle(`is-current-limit`, i === maxStage);
+        }
+      }
+
+      const tIndicator = document.getElementById(`teacher-stage-indicator`);
+      if (tIndicator) {
+        tIndicator.textContent = `已開放至階段 ` + maxStage;
+      }
+    }
+
+    function scrollToStage(stageNum) {
+      const box = document.getElementById(`stage-box-` + stageNum);
+      if (box) {
+        box.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function setTeacherUnlockedStage(stageNum) {
+      appState.unlockedStage = Math.max(0, Math.min(4, stageNum));
+      applyStageLocks();
+      persistState();
+    }
+
+    function advanceTeacherStage() {
+      if (appState.unlockedStage < 4) {
+        setTeacherUnlockedStage(appState.unlockedStage + 1);
+      }
+    }
+
+    // ==================== STUDENT VIEW RENDERING & INTERACTIONS ====================
+    function renderMinifigSvg(colorKey, moodKey) {
+      const fillToken = AVATAR_COLORS[colorKey] || `--primary-container`;
+      const isDarkHead = colorKey === `blue` || colorKey === `red` || colorKey === `green`;
+      const faceStroke = isDarkHead ? `var(--on-tertiary)` : `var(--outline)`;
+      let mouthPath = `M22 38 Q30 45 38 38`;
+      let eyesMarkup = `<circle cx="24" cy="29" r="2.5" fill="${faceStroke}"/><circle cx="36" cy="29" r="2.5" fill="${faceStroke}"/>`;
+
+      if (moodKey === `cool`) {
+        eyesMarkup = `<rect x="17" y="25" width="11" height="7" fill="var(--outline)"/><rect x="32" y="25" width="11" height="7" fill="var(--outline)"/><line x1="28" y1="28" x2="32" y2="28" stroke="var(--outline)" stroke-width="2.5"/>`;
+        mouthPath = `M23 39 Q30 43 37 37`;
+      } else if (moodKey === `spark`) {
+        eyesMarkup = `<polygon points="24,24 26,28 30,29 26,31 24,35 22,31 18,29 22,28" fill="${faceStroke}"/><polygon points="36,24 38,28 42,29 38,31 36,35 34,31 30,29 34,28" fill="${faceStroke}"/>`;
+        mouthPath = `M21 38 Q30 47 39 38 Z`;
+      } else if (moodKey === `chill`) {
+        eyesMarkup = `<path d="M20 30 Q24 27 28 30" fill="none" stroke="${faceStroke}" stroke-width="2.5"/><path d="M32 30 Q36 27 40 30" fill="none" stroke="${faceStroke}" stroke-width="2.5"/>`;
+        mouthPath = `M24 39 Q30 42 36 39`;
+      }
+
+      return `<svg width="60" height="72" viewBox="0 0 60 72" aria-hidden="true">
+        <rect x="21" y="6" width="18" height="8" rx="1" fill="var(${fillToken})" stroke="var(--outline)" stroke-width="3"/>
+        <rect x="13" y="14" width="34" height="36" rx="6" fill="var(${fillToken})" stroke="var(--outline)" stroke-width="3"/>
+        ${eyesMarkup}
+        <path d="${mouthPath}" fill="none" stroke="${faceStroke}" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="20" y="50" width="20" height="6" fill="var(${fillToken})" stroke="var(--outline)" stroke-width="3"/>
+        <path d="M12 56 H48 L52 70 H8 Z" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="3"/>
+      </svg>`;
+    }
+
+    function syncStudentFormFromDraft() {
+      const d = appState.studentDraft;
+      const elClass = document.getElementById(`stu-class`);
+      const elName = document.getElementById(`stu-name`);
+      const elMood = document.getElementById(`stu-mood-select`);
+      const elCustom = document.getElementById(`stu-custom-event`);
+      const elWho = document.getElementById(`stu-thanks-who`);
+      const elMsg = document.getElementById(`stu-thanks-msg`);
+      const elWish = document.getElementById(`stu-wish`);
+      const elP1Name = document.getElementById(`partner-1-name`);
+      const elP1Common = document.getElementById(`partner-1-common`);
+      const elP2Name = document.getElementById(`partner-2-name`);
+      const elP2Common = document.getElementById(`partner-2-common`);
+
+      if (elClass) elClass.value = d.className || ``;
+      if (elName) elName.value = d.name || ``;
+      if (elMood) elMood.value = d.mood || `smile`;
+      if (elCustom) elCustom.value = d.customEvent || ``;
+      if (elWho) elWho.value = d.thanksWho || ``;
+      if (elMsg) elMsg.value = d.thanksMsg || ``;
+      if (elWish) elWish.value = d.wish || ``;
+      if (elP1Name) elP1Name.value = d.partner1Name || ``;
+      if (elP1Common) elP1Common.value = d.partner1Common || ``;
+      if (elP2Name) elP2Name.value = d.partner2Name || ``;
+      if (elP2Common) elP2Common.value = d.partner2Common || ``;
+
+      selectAvatarColor(d.avatarColor || `yellow`, true);
+      updateStudentVisualPreviews();
+      redrawCanvas(1);
+      redrawCanvas(2);
+    }
+
+    function onStudentFieldChange() {
+      const d = appState.studentDraft;
+      const elClass = document.getElementById(`stu-class`);
+      const elName = document.getElementById(`stu-name`);
+      const elMood = document.getElementById(`stu-mood-select`);
+      const elCustom = document.getElementById(`stu-custom-event`);
+      const elWho = document.getElementById(`stu-thanks-who`);
+      const elMsg = document.getElementById(`stu-thanks-msg`);
+      const elWish = document.getElementById(`stu-wish`);
+      const elP1Name = document.getElementById(`partner-1-name`);
+      const elP1Common = document.getElementById(`partner-1-common`);
+      const elP2Name = document.getElementById(`partner-2-name`);
+      const elP2Common = document.getElementById(`partner-2-common`);
+
+      if (elClass) d.className = elClass.value;
+      if (elName) d.name = elName.value;
+      if (elMood) d.mood = elMood.value;
+      if (elCustom) d.customEvent = elCustom.value;
+      if (elWho) d.thanksWho = elWho.value;
+      if (elMsg) d.thanksMsg = elMsg.value;
+      if (elWish) d.wish = elWish.value;
+      if (elP1Name) d.partner1Name = elP1Name.value;
+      if (elP1Common) d.partner1Common = elP1Common.value;
+      if (elP2Name) d.partner2Name = elP2Name.value;
+      if (elP2Common) d.partner2Common = elP2Common.value;
+
+      updateStudentVisualPreviews();
+      persistState();
+    }
+
+    function selectAvatarColor(colorKey, skipSave) {
+      appState.studentDraft.avatarColor = colorKey;
+      [`yellow`, `blue`, `green`, `red`].forEach(function(key) {
+        const btn = document.getElementById(`color-opt-` + key);
+        if (btn) btn.classList.toggle(`selected`, key === colorKey);
+      });
+      const strip = document.getElementById(`preview-stud-strip`);
+      if (strip) {
+        strip.className = `lego-stud-strip`;
+        if (colorKey === `blue`) strip.classList.add(`strip-blue`);
+        if (colorKey === `red`) strip.classList.add(`strip-red`);
+        if (colorKey === `green`) strip.classList.add(`strip-green`);
+      }
+      updateStudentVisualPreviews();
+      if (!skipSave) persistState();
+    }
+
+    function toggleFootprint(fpId) {
+      const list = appState.studentDraft.footprints;
+      const idx = list.indexOf(fpId);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        list.push(fpId);
+      }
+      updateStudentVisualPreviews();
+      persistState();
+    }
+
+    function selectWeather(wId) {
+      appState.studentDraft.weather = wId;
+      updateStudentVisualPreviews();
+      persistState();
+    }
+
+    function quickFillThanks(target) {
+      appState.studentDraft.thanksWho = target;
+      const el = document.getElementById(`stu-thanks-who`);
+      if (el) el.value = target;
+      updateStudentVisualPreviews();
+      persistState();
+    }
+
+    function appendWishChip(text) {
+      const el = document.getElementById(`stu-wish`);
+      if (!el) return;
+      const cur = el.value.trim();
+      el.value = cur ? cur + `；` + text : text;
+      appState.studentDraft.wish = el.value;
+      updateStudentVisualPreviews();
+      persistState();
+    }
+
+    function updateStudentVisualPreviews() {
+      const d = appState.studentDraft;
+
+      // Nameplate preview
+      const pClass = document.getElementById(`preview-class-text`);
+      const pName = document.getElementById(`preview-name-text`);
+      const svgWrap = document.getElementById(`minifig-svg-wrap`);
+      if (pClass) pClass.textContent = d.className.trim() || `尚未填寫班級`;
+      if (pName) pName.textContent = d.name.trim() || `積木小夥伴`;
+      if (svgWrap) svgWrap.innerHTML = renderMinifigSvg(d.avatarColor || `yellow`, d.mood || `smile`);
+
+      // Footprints
+      const fpCards = document.querySelectorAll(`#footprint-cards-container .footprint-card`);
+      fpCards.forEach(function(card) {
+        const fpId = card.getAttribute(`data-fp-id`);
+        const checked = d.footprints.indexOf(fpId) >= 0;
+        card.classList.toggle(`is-checked`, checked);
+        const box = card.querySelector(`.brick-check-box`);
+        if (box) box.textContent = checked ? `✔` : ``;
+      });
+      const fpTag = document.getElementById(`footprint-count-tag`);
+      if (fpTag) fpTag.textContent = `已勾選 ` + d.footprints.length + ` 項成就`;
+
+      // Weather
+      const wCards = document.querySelectorAll(`.weather-card`);
+      wCards.forEach(function(card) {
+        const wId = card.getAttribute(`data-weather`);
+        card.classList.toggle(`is-selected`, wId === d.weather);
+      });
+
+      // MVP preview
+      const pWho = document.getElementById(`preview-thanks-who`);
+      const pMsg = document.getElementById(`preview-thanks-msg`);
+      const pWish = document.getElementById(`preview-wish`);
+      if (pWho) pWho.textContent = d.thanksWho.trim() || `（還沒填寫對象）`;
+      if (pMsg) pMsg.textContent = d.thanksMsg.trim() || `寫下想對他說的一句話，這張積木小卡就會發光！`;
+      if (pWish) pWish.textContent = d.wish.trim() || `尚未填寫許願`;
+
+      // Partner Quick Common Chips
+      renderPartnerQuickChips(1);
+      renderPartnerQuickChips(2);
+
+      // Partner count
+      const pCount = (d.partner1Name.trim() ? 1 : 0) + (d.partner2Name.trim() ? 1 : 0);
+      const pTag = document.getElementById(`partner-status-tag`);
+      if (pTag) pTag.textContent = `已收集 ` + pCount + ` / 2 位夥伴`;
+
+      // Resonance display
+      updateStudentResonanceUI();
+    }
+
+    function renderPartnerQuickChips(num) {
+      const container = document.getElementById(`partner-` + num + `-quick-chips`);
+      if (!container) return;
+      const d = appState.studentDraft;
+      const chips = [];
+      d.footprints.forEach(function(fpId) {
+        const found = FOOTPRINT_ITEMS.find(function(x) { return x.id === fpId; });
+        if (found) chips.push(found.label.slice(0, 12) + `…`);
+      });
+      if (d.weather) {
+        const w = WEATHER_ITEMS.find(function(x) { return x.id === d.weather; });
+        if (w) chips.push(`都選 ` + w.emoji + w.label);
+      }
+      if (chips.length === 0) {
+        container.innerHTML = `<span style="font-size:0.8125rem;color:var(--on-surface-variant);">（先在第一、二關勾選項目，這裡會自動出現快速共同點按鈕）</span>`;
+        return;
+      }
+      container.innerHTML = chips.map(function(txt) {
+        return `<button type="button" class="chip-btn" data-common-text="${escapeHtml(txt)}" onclick="appendPartnerCommonFromBtn(this, ${num})">＋ ${escapeHtml(txt)}</button>`;
+      }).join(``);
+    }
+
+    function appendPartnerCommonFromBtn(btn, num) {
+      const text = btn ? btn.getAttribute(`data-common-text`) || `` : ``;
+      const input = document.getElementById(`partner-` + num + `-common`);
+      if (!input || !text) return;
+      const cur = input.value.trim();
+      input.value = cur ? cur + `、 ` + text : text;
+      if (num === 1) appState.studentDraft.partner1Common = input.value;
+      if (num === 2) appState.studentDraft.partner2Common = input.value;
+      persistState();
+    }
+
+    // ==================== SIGNATURE CANVAS ====================
+    function setupSignatureCanvas(num) {
+      const canvas = document.getElementById(`sig-canvas-` + num);
+      if (!canvas) return;
+
+      function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+        return [
+          Math.round((clientX - rect.left) * scaleX),
+          Math.round((clientY - rect.top) * scaleY)
+        ];
+      }
+
+      function startDraw(e) {
+        e.preventDefault();
+        isDrawing[num] = true;
+        const pt = getCoords(e);
+        currentStroke[num] = [pt];
+      }
+
+      function moveDraw(e) {
+        if (!isDrawing[num]) return;
+        e.preventDefault();
+        const pt = getCoords(e);
+        const stroke = currentStroke[num];
+        const prev = stroke[stroke.length - 1];
+        if (!prev || Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) >= 2) {
+          stroke.push(pt);
+          const ctx = canvas.getContext(`2d`);
+          ctx.strokeStyle = cssVar(PEN_COLOR_TOKENS[penColors[num]] || `--primary`);
+          ctx.lineWidth = 3;
+          ctx.lineCap = `round`;
+          ctx.lineJoin = `round`;
+          ctx.beginPath();
+          if (prev) {
+            ctx.moveTo(prev[0], prev[1]);
+            ctx.lineTo(pt[0], pt[1]);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function endDraw() {
+        if (!isDrawing[num]) return;
+        isDrawing[num] = false;
+        if (currentStroke[num].length > 0) {
+          const key = num === 1 ? `partner1Strokes` : `partner2Strokes`;
+          const strokesArr = appState.studentDraft[key];
+          strokesArr.push({
+            c: penColors[num],
+            pts: currentStroke[num].slice(0, 120)
+          });
+          if (strokesArr.length > 35) strokesArr.shift();
+          persistState();
+        }
+        currentStroke[num] = [];
+      }
+
+      canvas.addEventListener(`mousedown`, startDraw);
+      canvas.addEventListener(`mousemove`, moveDraw);
+      window.addEventListener(`mouseup`, endDraw);
+      canvas.addEventListener(`touchstart`, startDraw, { passive: false });
+      canvas.addEventListener(`touchmove`, moveDraw, { passive: false });
+      window.addEventListener(`touchend`, endDraw);
+    }
+
+    function setPenColor(num, colorName) {
+      penColors[num] = colorName;
+      [`black`, `blue`, `red`, `green`].forEach(function(c) {
+        const btn = document.getElementById(`ink-` + num + `-` + c);
+        if (btn) btn.classList.toggle(`is-active`, c === colorName);
+      });
+    }
+
+    function clearSignature(num) {
+      const key = num === 1 ? `partner1Strokes` : `partner2Strokes`;
+      appState.studentDraft[key] = [];
+      redrawCanvas(num);
+      persistState();
+    }
+
+    function redrawCanvas(num) {
+      const canvas = document.getElementById(`sig-canvas-` + num);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const key = num === 1 ? `partner1Strokes` : `partner2Strokes`;
+      const strokes = appState.studentDraft[key] || [];
+      strokes.forEach(function(st) {
+        if (!st.pts || st.pts.length === 0) return;
+        ctx.strokeStyle = cssVar(PEN_COLOR_TOKENS[st.c] || `--primary`);
+        ctx.lineWidth = 3;
+        ctx.lineCap = `round`;
+        ctx.lineJoin = `round`;
+        ctx.beginPath();
+        ctx.moveTo(st.pts[0][0], st.pts[0][1]);
+        for (let i = 1; i < st.pts.length; i++) {
+          ctx.lineTo(st.pts[i][0], st.pts[i][1]);
+        }
+        ctx.stroke();
+      });
+    }
+
+    // ==================== RESONANCE & STUDENT SUBMISSION ====================
+    function stepResonance(delta) {
+      studentResonanceIndex = (studentResonanceIndex + delta + RESONANCE_QUESTIONS.length) % RESONANCE_QUESTIONS.length;
+      updateStudentResonanceUI();
+    }
+
+    function toggleStudentRaiseHand() {
+      const hands = appState.studentDraft.raisedHands;
+      const idx = hands.indexOf(studentResonanceIndex);
+      if (idx >= 0) {
+        hands.splice(idx, 1);
+      } else {
+        hands.push(studentResonanceIndex);
+      }
+      updateStudentResonanceUI();
+      persistState();
+    }
+
+    function updateStudentResonanceUI() {
+      const qNum = document.getElementById(`stu-res-num`);
+      const qTxt = document.getElementById(`stu-res-text`);
+      const btn = document.getElementById(`stu-raise-hand-btn`);
+      if (qNum) qNum.textContent = `共鳴題 ` + (studentResonanceIndex + 1) + ` / ` + RESONANCE_QUESTIONS.length;
+      if (qTxt) qTxt.textContent = RESONANCE_QUESTIONS[studentResonanceIndex];
+      const raised = appState.studentDraft.raisedHands.indexOf(studentResonanceIndex) >= 0;
+      if (btn) {
+        btn.classList.toggle(`btn-green`, raised);
+        btn.classList.toggle(`btn-yellow`, !raised);
+        btn.innerHTML = raised ? `<span>✅ 已舉手響應這題！</span>` : `<span>🙋‍♂️ 我有符合！點我舉手響應</span>`;
+      }
+    }
+
+    function submitStudentWork() {
+      onStudentFieldChange();
+      const d = appState.studentDraft;
+      const displayName = d.name.trim() || `匿名積木同學`;
+      const nowStr = new Date().toLocaleTimeString(`zh-TW`, { hour: `2-digit`, minute: `2-digit` });
+
+      const record = {
+        id: d.id,
+        className: d.className.trim() || `未填班級`,
+        name: displayName,
+        avatarColor: d.avatarColor || `yellow`,
+        mood: d.mood || `smile`,
+        footprints: d.footprints.slice(),
+        customEvent: d.customEvent.trim(),
+        weather: d.weather || `partly_cloudy`,
+        thanksWho: d.thanksWho.trim(),
+        thanksMsg: d.thanksMsg.trim(),
+        wish: d.wish.trim(),
+        partner1Name: d.partner1Name.trim(),
+        partner1Common: d.partner1Common.trim(),
+        partner2Name: d.partner2Name.trim(),
+        partner2Common: d.partner2Common.trim(),
+        submittedAt: nowStr
+      };
+
+      const existIdx = appState.submissions.findIndex(function(item) { return item.id === record.id; });
+      if (existIdx >= 0) {
+        appState.submissions[existIdx] = record;
+      } else {
+        appState.submissions.push(record);
+      }
+
+      persistState();
+
+      const msgText = `✅ 已於 ` + nowStr + ` 成功傳送「` + displayName + `」的學期回顧給老師！（目前全班累積 ` + appState.submissions.length + ` 筆資料）`;
+      const fb1 = document.getElementById(`mid-submit-feedback`);
+      const fb2 = document.getElementById(`final-submit-feedback`);
+      if (fb1) { fb1.textContent = msgText; fb1.hidden = false; }
+      if (fb2) { fb2.textContent = msgText; fb2.hidden = false; }
+    }
+
+    function downloadStudentTextCard() {
+      onStudentFieldChange();
+      const d = appState.studentDraft;
+      const wObj = WEATHER_ITEMS.find(function(x) { return x.id === d.weather; });
+      const fpLines = d.footprints.map(function(id) {
+        const f = FOOTPRINT_ITEMS.find(function(x) { return x.id === id; });
+        return f ? `  ✔ ` + f.label : ``;
+      }).filter(Boolean);
+
+      if (d.customEvent.trim()) {
+        fpLines.push(`  ★ 印象深刻的小事：` + d.customEvent.trim());
+      }
+
+      const lines = [
+        `========================================`,
+        `🧱 我的這學期：校園學習與互助回顧小卡`,
+        `========================================`,
+        `班級／年級：` + (d.className.trim() || `未填寫`),
+        `我的名字：` + (d.name.trim() || `積木小夥伴`),
+        ``,
+        `【第一關：這學期的日常足跡】`,
+        fpLines.length > 0 ? fpLines.join(`\n`) : `  （尚未勾選項目）`,
+        ``,
+        `【第二關：學期能量結算】`,
+        `代表天氣：` + (wObj ? wObj.emoji + ` ` + wObj.label + `（` + wObj.desc + `）` : `尚未選擇`),
+        `最想感謝的人：` + (d.thanksWho.trim() || `尚未填寫`),
+        `想對他／自己說的一句話：` + (d.thanksMsg.trim() || `尚未填寫`),
+        `給資源教室／老師的小建議：` + (d.wish.trim() || `尚未填寫`),
+        ``,
+        `【第三關：同頻率夥伴搜查】`,
+        `夥伴 1：` + (d.partner1Name.trim() || `未填`) + `｜共同點：` + (d.partner1Common.trim() || `未填`),
+        `夥伴 2：` + (d.partner2Name.trim() || `未填`) + `｜共同點：` + (d.partner2Common.trim() || `未填`),
+        ``,
+        `💛 謝謝每一位認真的你，下學期繼續一起加油！`,
+        `========================================`
+      ];
+
+      const safeName = (d.name.trim() || `我的學期回顧`).replace(/[\\/:*?"<>|]/g, `_`);
+      triggerDownload(lines.join(`\n`), `text/plain`, safeName + `_學期回顧小卡.txt`);
+    }
+
+    function printStudentWorksheet() {
+      window.print();
+    }
+
+    function resetStudentDraftForNext(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再點一次確認清空目前表單（不影響老師端資料）`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="refresh-cw" aria-hidden="true"></i><span>切換下一位同學填寫</span>`;
+      if (window.lucide) window.lucide.createIcons();
+
+      appState.studentDraft = createEmptyDraft();
+      const fb1 = document.getElementById(`mid-submit-feedback`);
+      const fb2 = document.getElementById(`final-submit-feedback`);
+      if (fb1) fb1.hidden = true;
+      if (fb2) fb2.hidden = true;
+
+      syncStudentFormFromDraft();
+      persistState();
+      scrollToStage(0);
+    }
+
+    // ==================== TEACHER DASHBOARD & TIMER ====================
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, `0`) + `:` + String(s).padStart(2, `0`);
+    }
+
+    function renderTimerDisplay() {
+      const el = document.getElementById(`timer-clock-text`);
+      if (el) el.textContent = formatMMSS(timerSeconds);
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById(`btn-timer-toggle`);
+      const tag = document.getElementById(`timer-status-tag`);
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        if (btn) btn.textContent = `▶ 繼續`;
+        if (tag) tag.textContent = `已暫停`;
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 1200;
+        timerInterval = setInterval(function() {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            renderTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            if (btn) btn.textContent = `▶ 重新開始`;
+            if (tag) {
+              tag.textContent = `⏰ 時間到！`;
+              tag.className = `tag tag-yellow`;
+            }
+          }
+        }, 1000);
+        if (btn) btn.textContent = `⏸ 暫停`;
+        if (tag) {
+          tag.textContent = `計時進行中`;
+          tag.className = `tag tag-green`;
+        }
+      }
+    }
+
+    function resetTimer(seconds) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = seconds;
+      renderTimerDisplay();
+      const btn = document.getElementById(`btn-timer-toggle`);
+      const tag = document.getElementById(`timer-status-tag`);
+      if (btn) btn.textContent = `▶ 開始`;
+      if (tag) {
+        tag.textContent = `已設定 ` + formatMMSS(seconds);
+        tag.className = `tag`;
+      }
+    }
+
+    function onTargetCountChange(val) {
+      const n = parseInt(val, 10);
+      if (!isNaN(n) && n >= 1 && n <= 200) {
+        appState.targetCount = n;
+        persistState();
+        renderTeacherDashboard();
+      }
+    }
+
+    function stepTeacherResonance(delta) {
+      appState.teacherResonanceIndex = (appState.teacherResonanceIndex + delta + RESONANCE_QUESTIONS.length) % RESONANCE_QUESTIONS.length;
+      persistState();
+      renderTeacherResonanceBox();
+    }
+
+    function renderTeacherResonanceBox() {
+      const idx = appState.teacherResonanceIndex || 0;
+      const numEl = document.getElementById(`teacher-res-num`);
+      const txtEl = document.getElementById(`teacher-res-text`);
+      const statEl = document.getElementById(`teacher-res-stat`);
+      if (numEl) numEl.textContent = `共鳴題 ` + (idx + 1) + ` / ` + RESONANCE_QUESTIONS.length;
+      if (txtEl) txtEl.textContent = RESONANCE_QUESTIONS[idx];
+
+      const subs = appState.submissions;
+      let statText = `引導全班同學自由舉手響應`;
+      if (subs.length > 0) {
+        if (idx === 0) {
+          const cnt = subs.filter(function(s) { return s.weather === `sunny` || s.weather === `partly_cloudy`; }).length;
+          statText = `班級數據預覽：全班已有 ` + cnt + ` 位同學選了☀️晴空萬里或⛅晴時多雲！`;
+        } else if (idx === 1) {
+          const cnt = subs.filter(function(s) { return s.footprints.indexOf(`fp5`) >= 0; }).length;
+          statText = `班級數據預覽：已有 ` + cnt + ` 位同學勾選「聊過課業以外話題」！`;
+        } else if (idx === 2) {
+          const cnt = subs.filter(function(s) { return s.footprints.indexOf(`fp6`) >= 0; }).length;
+          statText = `班級數據預覽：已有 ` + cnt + ` 位同學覺得自己「溝通或耐心有進步」！`;
+        } else if (idx === 3) {
+          const cnt = subs.filter(function(s) { return s.partner1Name && s.partner2Name; }).length;
+          statText = `班級數據預覽：已有 ` + cnt + ` 位同學紀錄滿 2 位同頻夥伴！`;
+        } else {
+          const cnt = subs.filter(function(s) { return s.thanksMsg; }).length;
+          statText = `共有 ` + cnt + ` 則感謝真心話，點下方「開啟單張大字輪播分享」一起朗讀吧！`;
+        }
+      }
+      if (statEl) statEl.textContent = statText;
+    }
+
+    function renderTeacherDashboard() {
+      applyStageLocks();
+      const targetInput = document.getElementById(`teacher-target-count`);
+      if (targetInput) targetInput.value = appState.targetCount || 30;
+
+      const subs = appState.submissions;
+      const total = subs.length;
+      const target = Math.max(1, appState.targetCount || 30);
+      const pct = Math.min(100, Math.round((total / target) * 100));
+
+      // KPIs
+      const kpiRatio = document.getElementById(`kpi-submitted-ratio`);
+      const kpiBar = document.getElementById(`kpi-submitted-bar`);
+      const kpiPct = document.getElementById(`kpi-submitted-pct`);
+      if (kpiRatio) kpiRatio.textContent = total + ` / ` + target + ` 人`;
+      if (kpiBar) kpiBar.style.width = pct + `%`;
+      if (kpiPct) kpiPct.textContent = `繳交進度 ` + pct + `%`;
+
+      // Weather counts
+      const wCounts = { sunny: 0, partly_cloudy: 0, drizzle: 0, rainbow_storm: 0 };
+      subs.forEach(function(s) {
+        if (wCounts.hasOwnProperty(s.weather)) wCounts[s.weather]++;
+      });
+
+      let topW = null;
+      let topWCount = -1;
+      WEATHER_ITEMS.forEach(function(w) {
+        if (wCounts[w.id] > topWCount) {
+          topWCount = wCounts[w.id];
+          topW = w;
+        }
+      });
+
+      const kpiTopW = document.getElementById(`kpi-top-weather`);
+      const kpiTopWSub = document.getElementById(`kpi-top-weather-sub`);
+      if (total > 0 && topW) {
+        if (kpiTopW) kpiTopW.textContent = topW.emoji + ` ` + topW.label;
+        if (kpiTopWSub) kpiTopWSub.textContent = `佔全班 ` + Math.round((topWCount / total) * 100) + `%（` + topWCount + ` 人）`;
+      } else {
+        if (kpiTopW) kpiTopW.textContent = `尚無資料`;
+        if (kpiTopWSub) kpiTopWSub.textContent = `等待學生送出或載入示範`;
+      }
+
+      // Footprint counts & ranking
+      const fpCounts = {};
+      FOOTPRINT_ITEMS.forEach(function(f) { fpCounts[f.id] = 0; });
+      subs.forEach(function(s) {
+        (s.footprints || []).forEach(function(fid) {
+          if (fpCounts.hasOwnProperty(fid)) fpCounts[fid]++;
+        });
+      });
+      const rankedFps = FOOTPRINT_ITEMS.map(function(f) {
+        return { id: f.id, label: f.label, count: fpCounts[f.id] };
+      }).sort(function(a, b) { return b.count - a.count; });
+
+      const kpiTopFp = document.getElementById(`kpi-top-footprint`);
+      const kpiTopFpSub = document.getElementById(`kpi-top-footprint-sub`);
+      if (total > 0 && rankedFps[0].count > 0) {
+        if (kpiTopFp) kpiTopFp.textContent = rankedFps[0].label.slice(0, 18) + `…`;
+        if (kpiTopFpSub) kpiTopFpSub.textContent = `共 ` + rankedFps[0].count + ` 人勾選（` + Math.round((rankedFps[0].count / total) * 100) + `%）`;
+      } else {
+        if (kpiTopFp) kpiTopFp.textContent = `尚無資料`;
+        if (kpiTopFpSub) kpiTopFpSub.textContent = `等待學生勾選日常足跡`;
+      }
+
+      const mvpItems = subs.filter(function(s) { return s.thanksMsg && s.thanksMsg.trim().length > 0; });
+      const wishItems = subs.filter(function(s) { return s.wish && s.wish.trim().length > 0; });
+      const kpiMvp = document.getElementById(`kpi-mvp-count`);
+      const kpiWish = document.getElementById(`kpi-wish-count`);
+      if (kpiMvp) kpiMvp.textContent = mvpItems.length + ` 則`;
+      if (kpiWish) kpiWish.textContent = `許願建議 ` + wishItems.length + ` 則`;
+
+      // Weather Chart & Pills
+      renderWeatherChart(wCounts, total);
+      renderFootprintRankList(rankedFps, total);
+      renderTeacherResonanceBox();
+      renderMvpWall(subs);
+      renderRosterTable(subs);
+    }
+
+    function setWeatherChartType(type) {
+      weatherChartType = type;
+      const bBar = document.getElementById(`chart-btn-bar`);
+      const bPie = document.getElementById(`chart-btn-pie`);
+      if (bBar) bBar.classList.toggle(`is-active`, type === `bar`);
+      if (bPie) bPie.classList.toggle(`is-active`, type === `doughnut`);
+      renderTeacherDashboard();
+    }
+
+    function renderWeatherChart(wCounts, total) {
+      const pillsEl = document.getElementById(`weather-stats-pills`);
+      if (pillsEl) {
+        pillsEl.innerHTML = WEATHER_ITEMS.map(function(w) {
+          const c = wCounts[w.id] || 0;
+          const p = total > 0 ? Math.round((c / total) * 100) : 0;
+          return `<div class="weather-stat-pill"><span>${w.emoji} ${w.label}</span><span>${c} 人 (${p}%)</span></div>`;
+        }).join(``);
+      }
+
+      const canvas = document.getElementById(`weather-chart-canvas`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const labels = WEATHER_ITEMS.map(function(w) { return w.emoji + ` ` + w.label; });
+      const dataValues = WEATHER_ITEMS.map(function(w) { return wCounts[w.id] || 0; });
+      const colors = [
+        cssVar(`--data-4`),
+        cssVar(`--data-2`),
+        cssVar(`--data-1`),
+        cssVar(`--data-3`)
+      ];
+      const borderColor = cssVar(`--outline`);
+
+      if (weatherChartInstance) {
+        weatherChartInstance.destroy();
+      }
+
+      weatherChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: weatherChartType,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `學生人數`,
+            data: dataValues,
+            backgroundColor: colors,
+            borderColor: borderColor,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: weatherChartType === `doughnut`,
+              position: `bottom`,
+              labels: { color: cssVar(`--on-surface`), font: { weight: `bold` } }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const val = ctx.raw || 0;
+                  const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                  return ctx.label + `: ` + val + ` 人 (` + pct + `%)`;
+                }
+              }
+            }
+          },
+          scales: weatherChartType === `bar` ? {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 2, color: cssVar(`--on-surface`) },
+              grid: { color: cssVar(`--outline-variant`) }
+            },
+            x: {
+              ticks: { color: cssVar(`--on-surface`), font: { weight: `bold` } },
+              grid: { display: false }
+            }
+          } : {}
+        }
+      });
+    }
+
+    function renderFootprintRankList(rankedFps, total) {
+      const container = document.getElementById(`footprint-rank-list`);
+      if (!container) return;
+
+      container.innerHTML = rankedFps.map(function(item, idx) {
+        const pct = total > 0 ? Math.round((item.count / total) * 100) : 0;
+        const fillClass = idx === 0 ? `fill-red` : (idx === 1 ? `` : (idx === 2 ? `fill-green` : `fill-black`));
+        return `<div class="rank-item ${idx === 0 ? `is-top` : ``}">
+          <div class="rank-header">
+            <span><span class="rank-num-badge">#${idx + 1}</span>${escapeHtml(item.label)}</span>
+            <span style="white-space:nowrap;">${item.count} 人 (${pct}%)</span>
+          </div>
+          <div class="lego-bar-track">
+            <div class="lego-bar-fill ${fillClass}" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+      }).join(``);
+    }
+
+    function getFilteredMvpList() {
+      const subs = appState.submissions.filter(function(s) {
+        return (s.thanksMsg && s.thanksMsg.trim()) || (s.thanksWho && s.thanksWho.trim());
+      });
+      if (mvpFilter === `all`) return subs;
+      return subs.filter(function(s) {
+        const who = s.thanksWho || ``;
+        if (mvpFilter === `self`) return who.indexOf(`自己`) >= 0 || who.indexOf(`我`) >= 0;
+        if (mvpFilter === `teacher`) return who.indexOf(`老師`) >= 0 || who.indexOf(`導師`) >= 0 || who.indexOf(`資源`) >= 0;
+        if (mvpFilter === `peer`) return who.indexOf(`自己`) < 0 && who.indexOf(`老師`) < 0 && who.indexOf(`導師`) < 0;
+        return true;
+      });
+    }
+
+    function setMvpFilter(filterKey) {
+      mvpFilter = filterKey;
+      [`all`, `peer`, `teacher`, `self`].forEach(function(k) {
+        const b = document.getElementById(`mvp-filter-` + k);
+        if (b) b.classList.toggle(`is-active`, k === filterKey);
+      });
+      renderMvpWall(appState.submissions);
+    }
+
+    function renderMvpWall() {
+      const grid = document.getElementById(`mvp-wall-grid`);
+      if (!grid) return;
+      const list = getFilteredMvpList();
+      if (list.length === 0) {
+        grid.innerHTML = `<div style="padding:var(--space-lg);border:var(--border-medium);background:var(--surface-white);">目前還沒有符合條件的感謝小卡，等待學生送出或點上方「模擬載入 30 位學生示範資料」。</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(function(s, idx) {
+        const wObj = WEATHER_ITEMS.find(function(w) { return w.id === s.weather; });
+        const wEmoji = wObj ? wObj.emoji : `🧱`;
+        return `<button type="button" class="mvp-card" onclick="openSpotlightAt(${idx})">
+          <div class="mvp-card-head">
+            <span>${escapeHtml(s.className)}｜${escapeHtml(s.name)}</span>
+            <span>${wEmoji}</span>
+          </div>
+          <div class="mvp-card-to">致：${escapeHtml(s.thanksWho || `每一位夥伴`)}</div>
+          <p class="mvp-card-quote">「${escapeHtml(s.thanksMsg || `（默默感謝中）`)}」</p>
+        </button>`;
+      }).join(``);
+    }
+
+    function renderRosterTable(subs) {
+      const tbody = document.getElementById(`roster-table-body`);
+      const searchEl = document.getElementById(`roster-search`);
+      if (!tbody) return;
+
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const filtered = subs.filter(function(s) {
+        if (!q) return true;
+        const blob = [s.className, s.name, s.thanksWho, s.thanksMsg, s.wish, s.partner1Name, s.partner2Name].join(` `).toLowerCase();
+        return blob.indexOf(q) >= 0;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:var(--space-lg);font-weight:700;">尚無學生繳交資料（可請學生送出，或點擊「模擬載入 30 位學生示範資料」預覽）</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(function(s, i) {
+        const wObj = WEATHER_ITEMS.find(function(w) { return w.id === s.weather; });
+        const wTxt = wObj ? wObj.emoji + ` ` + wObj.label : `未選`;
+        const partners = [s.partner1Name, s.partner2Name].filter(Boolean).join(`、`) || `尚無`;
+        const fpCount = (s.footprints || []).length;
+        return `<tr>
+          <td><strong>${i + 1}</strong></td>
+          <td>${escapeHtml(s.className)}</td>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td>${escapeHtml(wTxt)}</td>
+          <td>${fpCount} / 6</td>
+          <td>${escapeHtml(partners)}</td>
+          <td><strong>致 ${escapeHtml(s.thanksWho || `—`)}：</strong>${escapeHtml(s.thanksMsg || `—`)}</td>
+          <td>${escapeHtml(s.wish || `—`)}</td>
+        </tr>`;
+      }).join(``);
+    }
+
+    // ==================== SPOTLIGHT CAROUSEL ====================
+    function openSpotlightAt(idx) {
+      const list = getFilteredMvpList();
+      if (list.length === 0) return;
+      spotlightIndex = Math.max(0, Math.min(list.length - 1, idx));
+      renderSpotlightCard();
+      const modal = document.getElementById(`spotlight-modal`);
+      if (modal) modal.hidden = false;
+    }
+
+    function closeSpotlight() {
+      stopSpotlightAutoplay();
+      const modal = document.getElementById(`spotlight-modal`);
+      if (modal) modal.hidden = true;
+    }
+
+    function stepSpotlight(delta) {
+      const list = getFilteredMvpList();
+      if (list.length === 0) return;
+      spotlightIndex = (spotlightIndex + delta + list.length) % list.length;
+      renderSpotlightCard();
+    }
+
+    function renderSpotlightCard() {
+      const list = getFilteredMvpList();
+      if (list.length === 0) return;
+      const item = list[spotlightIndex];
+      const cEl = document.getElementById(`spotlight-counter`);
+      const aEl = document.getElementById(`spotlight-author`);
+      const tEl = document.getElementById(`spotlight-target`);
+      const qEl = document.getElementById(`spotlight-quote`);
+
+      if (cEl) cEl.textContent = `第 ` + (spotlightIndex + 1) + ` / ` + list.length + ` 張`;
+      if (aEl) aEl.textContent = `來自：` + item.className + ` ` + item.name;
+      if (tEl) tEl.textContent = `致：` + (item.thanksWho || `身邊的夥伴`);
+      if (qEl) qEl.textContent = `「` + (item.thanksMsg || `這學期謝謝有你！`) + `」`;
+    }
+
+    function toggleSpotlightAutoplay() {
+      const btn = document.getElementById(`btn-spotlight-autoplay`);
+      if (spotlightAutoTimer) {
+        stopSpotlightAutoplay();
+      } else {
+        spotlightAutoTimer = setInterval(function() { stepSpotlight(1); }, 5000);
+        if (btn) btn.textContent = `⏸ 停止自動輪播`;
+      }
+    }
+
+    function stopSpotlightAutoplay() {
+      if (spotlightAutoTimer) {
+        clearInterval(spotlightAutoTimer);
+        spotlightAutoTimer = null;
+      }
+      const btn = document.getElementById(`btn-spotlight-autoplay`);
+      if (btn) btn.textContent = `▶ 自動輪播 (5秒)`;
+    }
+
+    // ==================== 30-STUDENT DEMO DATA & EXPORTS ====================
+    function loadDemoStudents30() {
+      const demoNames = [
+        [`八年一班`, `陳宥希`], [`八年一班`, `林子軒`], [`八年二班`, `張語彤`], [`八年二班`, `黃柏宇`],
+        [`八年三班`, `吳欣妤`], [`八年三班`, `劉承恩`], [`九年一班`, `王品睿`], [`九年一班`, `蔡宜庭`],
+        [`九年二班`, `楊皓翔`], [`九年二班`, `許家瑜`], [`七年一班`, `鄭宇辰`], [`七年一班`, `謝心怡`],
+        [`七年二班`, `郭書瑋`], [`七年二班`, `曾郁晴`], [`七年三班`, `賴冠宇`], [`七年三班`, `徐采潔`],
+        [`八年四班`, `周建廷`], [`八年四班`, `蘇敏慧`], [`九年三班`, `江柏翰`], [`九年三班`, `葉芷涵`],
+        [`高一忠`, `呂承翰`], [`高一孝`, `何品萱`], [`高一仁`, `丁俊傑`], [`高二忠`, `魏雨晴`],
+        [`高二孝`, `柯廷諺`], [`七年四班`, `潘柏霖`], [`八年五班`, `詹詠晴`], [`九年四班`, `范祐誠`],
+        [`高一愛`, `沈子晴`], [`高二仁`, `鍾凱翔`]
+      ];
+      const weatherPool = [
+        `sunny`, `sunny`, `sunny`, `sunny`, `sunny`, `sunny`, `sunny`, `sunny`,
+        `partly_cloudy`, `partly_cloudy`, `partly_cloudy`, `partly_cloudy`, `partly_cloudy`, `partly_cloudy`,
+        `partly_cloudy`, `partly_cloudy`, `partly_cloudy`, `partly_cloudy`, `partly_cloudy`, `partly_cloudy`,
+        `drizzle`, `drizzle`, `drizzle`, `drizzle`, `drizzle`, `drizzle`,
+        `rainbow_storm`, `rainbow_storm`, `rainbow_storm`, `rainbow_storm`
+      ];
+      const thanksPairs = [
+        [`資源教室小陳老師`, `謝謝老師每次考前都陪我一起畫重點，讓我沒有放棄數學！`],
+        [`坐隔壁的小宇`, `謝謝你常常提醒我換教室跟帶課本，有你這個同學超讚。`],
+        [`努力的自己`, `雖然這學期段考前很緊張，但我還是撐完每一科，辛苦自己了！`],
+        [`分組的組員們`, `謝謝大家在自然實驗時耐心聽我說話，沒有催我，我們拿到高分耶！`],
+        [`班導師`, `謝謝老師在我心情不好時找我聊天，讓我覺得教室很溫暖。`],
+        [`每天一起吃午餐的阿翔`, `跟你聊動漫和美食是每天最開心的事，下學期繼續當飯友！`],
+        [`努力早起的自己`, `這學期幾乎沒有遲到過，給自己一個大大的讚！`],
+        [`資源教室的大家`, `每次進來這裡都覺得很放鬆，謝謝大家讓我有安心休息的地方。`],
+        [`英文小老師`, `謝謝你考前願意借我對筆記，還教我背單字口訣！`],
+        [`勇敢發問的自己`, `以前不敢舉手問問題，這學期終於敢去問老師了，我有進步！`]
+      ];
+      const wishes = [
+        `希望下學期可以辦一次樂高或桌遊同樂會！`,
+        `想要學更簡單的筆記心智圖整理法`,
+        `希望能多一點考前安靜自習時間`,
+        `希望有分組溝通技巧的小工作坊`,
+        `想要一起看電影寫心得的小活動`,
+        `希望繼續維持現在溫暖的氛圍就很棒了`,
+        `想要學時間管理，不要每次作業都壓線`,
+        `希望下學期可以教大家如何準備上台報告`
+      ];
+      const fpPresets = [
+        [`fp1`, `fp3`, `fp5`, `fp6`],
+        [`fp2`, `fp4`, `fp5`],
+        [`fp1`, `fp2`, `fp3`, `fp5`, `fp6`],
+        [`fp3`, `fp5`, `fp6`],
+        [`fp1`, `fp4`, `fp5`],
+        [`fp2`, `fp3`, `fp4`, `fp5`, `fp6`]
+      ];
+
+      const demoRecords = demoNames.map(function(pair, i) {
+        const tp = thanksPairs[i % thanksPairs.length];
+        const p1 = demoNames[(i + 5) % demoNames.length][1];
+        const p2 = demoNames[(i + 11) % demoNames.length][1];
+        return {
+          id: `demo_` + (i + 1),
+          className: pair[0],
+          name: pair[1],
+          avatarColor: [`yellow`, `blue`, `green`, `red`][i % 4],
+          mood: [`smile`, `cool`, `spark`, `chill`][i % 4],
+          footprints: fpPresets[i % fpPresets.length].slice(),
+          customEvent: i % 4 === 0 ? `校慶大隊接力大家一起喊加油超熱血` : ``,
+          weather: weatherPool[i],
+          thanksWho: tp[0],
+          thanksMsg: tp[1],
+          wish: wishes[i % wishes.length],
+          partner1Name: p1,
+          partner1Common: `都有聊課業以外話題`,
+          partner2Name: p2,
+          partner2Common: `都覺得自己更有耐心`,
+          submittedAt: `示範資料`
+        };
+      });
+
+      appState.submissions = demoRecords;
+      appState.targetCount = 30;
+      persistState();
+      renderTeacherDashboard();
+    }
+
+    function clearAllSubmissions(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再次點擊確認清空 (` + appState.submissions.length + ` 筆)`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="trash-2" aria-hidden="true"></i><span>清空全班資料</span>`;
+      if (window.lucide) window.lucide.createIcons();
+
+      appState.submissions = [];
+      persistState();
+      renderTeacherDashboard();
+    }
+
+    function csvCell(val) {
+      const s = String(val || ``).replace(/"/g, `""`);
+      return `"` + s + `"`;
+    }
+
+    function exportClassCSV() {
+      const subs = appState.submissions;
+      const headers = [
+        `序號`, `班級`, `姓名`, `學期天氣`, `勾選足跡數`, `日常足跡明細`,
+        `印象深刻小事`, `最想感謝的人`, `想說的一句話`, `資源教室許願建議`,
+        `同頻夥伴1`, `共同點1`, `同頻夥伴2`, `共同點2`, `繳交時間`
+      ];
+
+      const rows = subs.map(function(s, idx) {
+        const wObj = WEATHER_ITEMS.find(function(w) { return w.id === s.weather; });
+        const wLabel = wObj ? wObj.label : `未填`;
+        const fpNames = (s.footprints || []).map(function(fid) {
+          const f = FOOTPRINT_ITEMS.find(function(x) { return x.id === fid; });
+          return f ? f.label : fid;
+        }).join(` | `);
+
+        return [
+          idx + 1,
+          s.className,
+          s.name,
+          wLabel,
+          (s.footprints || []).length,
+          fpNames,
+          s.customEvent,
+          s.thanksWho,
+          s.thanksMsg,
+          s.wish,
+          s.partner1Name,
+          s.partner1Common,
+          s.partner2Name,
+          s.partner2Common,
+          s.submittedAt
+        ].map(csvCell).join(`,`);
+      });
+
+      const bom = `\uFEFF`;
+      const csvContent = bom + headers.map(csvCell).join(`,`) + `\n` + rows.join(`\n`);
+      triggerDownload(csvContent, `text/csv`, `全班學期回顧總表_` + subs.length + `人.csv`);
+    }
+
+    function exportClassTXT() {
+      const subs = appState.submissions;
+      const header = `我的這學期：校園學習與互助回顧｜全班 ${subs.length} 人彙整清單\n` +
+                     `匯出時間：` + new Date().toLocaleString(`zh-TW`) + `\n` +
+                     `============================================================\n\n`;
+
+      const blocks = subs.map(function(s, i) {
+        const wObj = WEATHER_ITEMS.find(function(w) { return w.id === s.weather; });
+        return `【第 ${i + 1} 位】${s.className}｜${s.name}\n` +
+               `  天氣：` + (wObj ? wObj.emoji + ` ` + wObj.label : `未填`) + `｜勾選足跡：${(s.footprints || []).length} 項\n` +
+               `  感謝 MVP：致「${s.thanksWho || `未填`}」— ${s.thanksMsg || `未填`}\n` +
+               `  許願建議：${s.wish || `無`}\n` +
+               `  同頻夥伴：${s.partner1Name || `無`}、${s.partner2Name || `無`}\n`;
+      });
+
+      triggerDownload(header + blocks.join(`\n`), `text/plain`, `全班學期回顧清單_` + subs.length + `人.txt`);
+    }
+
+    // ==================== INITIALIZATION ====================
+    async function initApp() {
+      initBroadcastChannel();
+      setupSignatureCanvas(1);
+      setupSignatureCanvas(2);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.unlockedStage === `number`) appState.unlockedStage = saved.unlockedStage;
+            if (typeof saved.targetCount === `number`) appState.targetCount = saved.targetCount;
+            if (typeof saved.teacherResonanceIndex === `number`) appState.teacherResonanceIndex = saved.teacherResonanceIndex;
+            if (Array.isArray(saved.submissions)) appState.submissions = saved.submissions;
+            if (saved.studentDraft && typeof saved.studentDraft === `object`) {
+              appState.studentDraft = Object.assign(createEmptyDraft(), saved.studentDraft);
+            }
+          }
+        } catch (err) {
+          // Fall back to default state
+        }
+      }
+
+      syncStudentFormFromDraft();
+      applyStageLocks();
+      renderTimerDisplay();
+      parseRoleFromUrl();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+<!-- =========================================================================
+     LEGO REVIEW x FIREBASE REALTIME DATABASE 
+     教師密碼鎖定版 (密碼：6296) + meeting-f0cf4 專案即時同步控場
+     ========================================================================= -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } 
+    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+  // 1. 正確且乾淨的單一 Firebase 設定值（已校正完畢）
+  const firebaseConfig = {
+    apiKey: "AIzaSyCft0koLbn9l0_ntegbLOJ3UHwk5VTDzZw",
+    authDomain: "meeting-f0cf4.firebaseapp.com",
+    databaseURL: "https://meeting-f0cf4-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "meeting-f0cf4",
+    storageBucket: "meeting-f0cf4.firebasestorage.app",
+    messagingSenderId: "515827663033",
+    appId: "1:515827663033:web:2d0cf070c239a246289b68",
+    measurementId: "G-ZRV736DKZJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let isTeacher = urlParams.get('role') === 'teacher';
+
+  // 2. 老師端密碼鎖定機制 (密碼：6296)
+  if (isTeacher) {
+    const isAuthed = sessionStorage.getItem("lego_teacher_authed") === "true";
+    if (!isAuthed) {
+      const inputPass = prompt("🧱 請輸入教師專屬通關密碼：");
+      if (inputPass === "6296") {
+        sessionStorage.setItem("lego_teacher_authed", "true");
+      } else {
+        alert("⚠️ 密碼錯誤！已為您切換至學生闖關模式。");
+        window.location.href = window.location.pathname; // 彈回學生端
+        isTeacher = false;
+      }
+    }
+  }
+
+  // 3. 學生端：聽老師的指令即時解鎖關卡
+  if (!isTeacher) {
+    const stageRef = ref(db, 'classroom_control/current_stage');
+    onValue(stageRef, (snapshot) => {
+      const stage = snapshot.val() || 1;.forEach(n => {
+        const el = document.getElementById(`stage-${n}-card`);
+        if (el) {
+          el.classList.toggle("locked", n > stage);
+          const badge = el.querySelector(".lock-badge");
+          if (badge) badge.style.display = n > stage ? "block" : "none";
+        }
+      });
+    });
+
+    // 學生送出簽名時同步上傳進度
+    window.syncPartnerToFirebase = function(partnerNum, pName, pCommon) {
+      const myName = document.getElementById("student-name-input")?.value || "未填名同學";
+      let studentId = localStorage.getItem("lego_std_id");
+      if (!studentId) {
+        studentId = "std_" + Math.random().toString(36).substr(2, 7);
+        localStorage.setItem("lego_std_id", studentId);
+      }
+
+      set(ref(db, 'students_progress/' + studentId), {
+        name: myName,
+        partner_count: partnerNum,
+        latest_partner: pName,
+        common_point: pCommon,
+        updated_at: Date.now()
+      });
+    };
+  }
+
+  // 4. 老師端：切換階段 ＆ 30 人連線看板即時更新
+  if (isTeacher) {
+    // 老師切換階段函數
+    window.setSessionStage = (stageNum) => {
+      set(ref(db, 'classroom_control/current_stage'), stageNum);
+    };
+
+    // 即時監聽學生進度
+    const studentsRef = ref(db, 'students_progress');
+    onValue(studentsRef, (snapshot) => {
+      const container = document.getElementById("teacher-partners-grid");
+      const summaryBar = document.getElementById("partners-progress-bar");
+      if (!container) return;
+
+      container.innerHTML = "";
+      const data = snapshot.val() || {};
+      const keys = Object.keys(data);
+      let completedCount = 0;
+
+      keys.forEach(key => {
+        const d = data[key];
+        const count = d.partner_count || 0;
+        if (count >= 2) completedCount++;
+
+        const statusBg = count >= 2 ? "#00852b" : (count === 1 ? "#ffd500" : "#e0e0e0");
+        const statusText = count >= 2 ? "🟢 完成 (2/2)" : (count === 1 ? "🟡 進行中 (1/2)" : "⚪ 尚未開始");
+
+        const card = document.createElement("div");
+        card.style.cssText = `
+          background: #ffffff;
+          border: 2px solid #1a1a1a;
+          border-radius: 6px;
+          padding: 8px 12px;
+          margin-bottom: 6px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          box-shadow: 2px 2px 0 #1a1a1a;
+        `;
+        card.innerHTML = `
+          <div>
+            <strong>🧱 ${d.name || '同學'}</strong>
+            <span style="font-size:0.8rem; color:#666; margin-left:8px;">${d.latest_partner ? `(夥伴: ${d.latest_partner})` : ''}</span>
+          </div>
+          <span style="background:${statusBg}; color:${count === 1 ? '#1a1a1a' : '#fff'}; font-size:0.75rem; font-weight:bold; padding:2px 8px; border-radius:4px; border:1px solid #1a1a1a;">
+            ${statusText}
+          </span>
+        `;
+        container.appendChild(card);
+      });
+
+      if (summaryBar) {
+        summaryBar.innerHTML = `<strong>全班破冰連線完成度：${completedCount} / ${keys.length} 人</strong>`;
+      }
+    });
+  }
+</script>
+</body>
+</html>
