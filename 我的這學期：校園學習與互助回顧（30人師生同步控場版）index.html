@@ -3579,5 +3579,90 @@
     });
   }
 </script>
+<!-- =========================================================================
+     LEGO REVIEW x FIREBASE REALTIME DATABASE 雲端跨裝置即時連動模組
+     專案：meeting-f0cf4 | 密碼：6296 | 支援 30 人手機即時解鎖與大螢幕連線
+     ========================================================================= -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } 
+    from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+  // 1. Firebase 官方設定（已綁定您的 meeting-f0cf4 資料庫）
+  const firebaseConfig = {
+    apiKey: "AIzaSyCft0koLbn9l0_ntegbLOJ3UHwk5VTDzZw",
+    authDomain: "meeting-f0cf4.firebaseapp.com",
+    databaseURL: "https://meeting-f0cf4-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "meeting-f0cf4",
+    storageBucket: "meeting-f0cf4.firebasestorage.app",
+    messagingSenderId: "515827663033",
+    appId: "1:515827663033:web:2d0cf070c239a246289b68",
+    measurementId: "G-ZRV736DKZJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // 2. 學生端與所有設備：即時監聽雲端指令，秒解鎖關卡！
+  const stageRef = ref(db, 'classroom/unlocked_stage');
+  onValue(stageRef, (snapshot) => {
+    const val = snapshot.val();
+    if (typeof val === 'number') {
+      if (typeof appState !== 'undefined') {
+        appState.unlockedStage = val;
+      }
+      if (typeof applyStageLocks === 'function') {
+        applyStageLocks(); // 執行原本系統的關卡解鎖邏輯
+      }
+      const syncBadge = document.getElementById('header-sync-badge');
+      if (syncBadge) {
+        syncBadge.textContent = '🟢 雲端連動中 (階段 ' + val + ')';
+        syncBadge.style.background = '#d8f3dc';
+        syncBadge.style.color = '#1b4332';
+      }
+    }
+  });
+
+  // 3. 老師端：攔截按鈕動作，老師按「下一階段」或特定關卡，立即同步上雲端
+  const checkTeacherReady = setInterval(() => {
+    if (typeof window.setTeacherUnlockedStage === 'function') {
+      clearInterval(checkTeacherReady);
+
+      const originalSetStage = window.setTeacherUnlockedStage;
+      window.setTeacherUnlockedStage = function(stageNum) {
+        originalSetStage(stageNum);
+        // 推送到 Firebase 雲端資料庫
+        set(ref(db, 'classroom/unlocked_stage'), stageNum);
+      };
+
+      // 攔截學生送出成果：學生填完按送出，老師大螢幕即時跳出卡片！
+      if (typeof window.submitStudentWork === 'function') {
+        const originalSubmit = window.submitStudentWork;
+        window.submitStudentWork = function(e) {
+          originalSubmit(e);
+          if (appState && appState.submissions && appState.submissions.length > 0) {
+            const latest = appState.submissions[appState.submissions.length - 1];
+            if (latest && latest.id) {
+              set(ref(db, 'classroom/submissions/' + latest.id), latest);
+            }
+          }
+        };
+      }
+    }
+  }, 100);
+
+  // 4. 老師端投影大看板：即時接收全班學生的回顧卡片與破冰數據
+  const submissionsRef = ref(db, 'classroom/submissions');
+  onValue(submissionsRef, (snapshot) => {
+    const data = snapshot.val() || {};
+    const list = Object.values(data);
+    if (typeof appState !== 'undefined') {
+      appState.submissions = list;
+    }
+    if (typeof currentRole !== 'undefined' && currentRole === 'teacher' && typeof renderTeacherDashboard === 'function') {
+      renderTeacherDashboard();
+    }
+  });
+</script>
 </body>
 </html>
